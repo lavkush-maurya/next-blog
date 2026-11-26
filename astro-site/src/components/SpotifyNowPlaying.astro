@@ -1,0 +1,83 @@
+---
+interface Props { class?: string; className?: string }
+const { class: className, className: legacyClass } = Astro.props;
+---
+<spotify-now-playing class:list={['spotify', className, legacyClass]}>
+  <img class="spotify-wings" src="/assets/wing16.svg" width="150" height="57" alt="" aria-hidden="true" />
+  <button class="spotify-toggle" type="button" popovertarget="spotify-panel" aria-label="Open Spotify now playing" title="Spotify — now playing"><svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.75.75 0 0 1-1 .25c-2.82-1.72-6.36-2.11-10.53-1.15a.75.75 0 0 1-.34-1.46c4.56-1.05 8.5-.6 11.62 1.31a.75.75 0 0 1 .25 1.05zm1.47-3.3a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.56-11.97-1.4a.94.94 0 0 1-.54-1.8c4.37-1.32 9.8-.68 13.49 1.6a.94.94 0 0 1 .31 1.29zm.13-3.45c-3.88-2.3-10.28-2.51-13.98-1.39a1.13 1.13 0 0 1-.65-2.16c4.25-1.29 11.32-1.04 15.78 1.61a1.13 1.13 0 1 1-1.15 1.94z"/></svg><span class="spotify-dot"></span></button>
+  <div id="spotify-panel" popover="auto" class="spotify-panel">
+    <div class="spotify-panel-top"><span>On my speakers</span><button type="button" popovertarget="spotify-panel" popovertargetaction="hide" aria-label="Close Spotify">×</button></div>
+    <div class="record" aria-hidden="true"><span>♫</span></div>
+    <h2>Now playing</h2><p data-status aria-live="polite">Checking Spotify…</p><small>Live from my Spotify account</small>
+  </div>
+</spotify-now-playing>
+<style>
+  .spotify-wings{position:absolute;width:150px;max-width:none;height:57px;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 6px 5px #000);transition:transform .3s}
+  .spotify:hover .spotify-wings{transform:translate(-50%,-50%) perspective(300px) rotateX(20deg) scale(1.08)}
+  .spotify.spotify{left:52px;bottom:32px}
+  .spotify .spotify-toggle{width:46px;height:46px;background:radial-gradient(circle at 35% 25%,#35463e,#0c1311 75%);border-color:#9caa9c;box-shadow:0 0 0 5px #0e1719,0 0 25px #77d49a22}
+  .spotify .spotify-panel{left:24px;bottom:112px;border-color:#65716f;background:linear-gradient(145deg,#202d2a,#101719)}
+  .spotify .record{border-radius:0;width:100%;height:68px;background:url('/assets/wing16.svg') center/contain no-repeat;border:0}.spotify .record span{background:#111e19;color:#77d49a}
+  @media(max-width:620px){.spotify.spotify{left:37px;bottom:22px}.spotify-wings{width:112px}.spotify .spotify-toggle{width:40px;height:40px}.spotify .spotify-panel{bottom:88px;left:16px}}
+  @media(prefers-reduced-motion:reduce){.spotify-wings{transition:none}}
+</style>
+<style>
+  .spotify{position:fixed;left:24px;bottom:24px;z-index:7}.spotify-toggle{width:56px;height:56px;border-radius:50%;border:1px solid #53625c;background:#101a17;box-shadow:0 5px 24px #0006;color:#77d49a;display:grid;place-items:center;position:relative;cursor:pointer}.spotify-toggle:hover{background:#1a2c23;border-color:#77d49a}.spotify-dot{width:7px;height:7px;background:#71817a;border:2px solid #101a17;border-radius:50%;position:absolute;right:3px;bottom:5px}.spotify[data-playing="true"] .spotify-dot{background:#1ed760}.spotify-panel{position:fixed;inset:auto auto 94px 24px;margin:0;width:min(320px,calc(100vw - 40px));background:#121b1c;color:#edf0ee;border:1px solid #53625c;padding:24px;border-radius:3px;box-shadow:0 18px 70px #0008;overflow-wrap:anywhere}.spotify-panel::backdrop{background:transparent}.spotify-panel-top{display:flex;align-items:center;justify-content:space-between;font:12px 'DM Sans',sans-serif;color:#acb4b4}.spotify-panel-top button{font-size:26px;width:36px;height:36px;color:#edf0ee;background:none;border:0}.spotify-panel h2{font:700 34px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:20px 0 10px}.spotify-panel p{font:15px/1.6 'DM Sans',sans-serif;margin:0 0 18px}.spotify-panel small{font:11px 'DM Sans',sans-serif;color:#acb4b4}.record{width:80px;height:80px;border-radius:50%;background:repeating-radial-gradient(circle,#1a2523 0 3px,#28342e 4px,#1a2523 5px);display:grid;place-items:center;margin-top:18px;border:1px solid #435448}.record span{width:28px;height:28px;border-radius:50%;background:#83bb99;color:#10201a;display:grid;place-items:center}@media(max-width:620px){.spotify{left:16px;bottom:16px}.spotify-toggle{width:48px;height:48px}.spotify-panel{left:16px;bottom:78px}}@media print{.spotify{display:none}}
+</style>
+<script>
+  class SpotifyNowPlaying extends HTMLElement {
+    timer?: ReturnType<typeof setTimeout>;
+    controller?: AbortController;
+    connectedCallback() {
+      document.addEventListener('visibilitychange', this.refresh);
+      window.addEventListener('online', this.refresh);
+      window.addEventListener('offline', this.refresh);
+      this.refresh();
+    }
+    disconnectedCallback() {
+      clearTimeout(this.timer);
+      this.controller?.abort();
+      document.removeEventListener('visibilitychange', this.refresh);
+      window.removeEventListener('online', this.refresh);
+      window.removeEventListener('offline', this.refresh);
+    }
+    refresh = async () => {
+      clearTimeout(this.timer);
+      this.controller?.abort();
+      const status = this.querySelector<HTMLElement>('[data-status]');
+      if (!status) return;
+      if (!navigator.onLine) { status.textContent = 'You’re offline. Reconnect to check what’s playing.'; this.dataset.playing = 'false'; return; }
+      if (document.hidden) return;
+      const controller = new AbortController();
+      this.controller = controller;
+      const timeout = setTimeout(() => controller.abort(), 20000);
+      let delay = 30000;
+      try {
+        const response = await fetch('/api/spotify', { signal: controller.signal, cache: 'no-store' });
+        if (!response.ok) throw new Error('Unavailable');
+        const data = response.status === 204 ? { isPlaying: false } : await response.json();
+        status.textContent = 'Nothing playing right now.';
+        this.dataset.playing = String(Boolean(data.isPlaying));
+        if (data.isPlaying && typeof data.title === 'string') {
+          const url = new URL(data.songUrl);
+          if (url.protocol !== 'https:') throw new Error('Invalid URL');
+          const link = document.createElement('a');
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = data.title;
+          status.replaceChildren(link, document.createTextNode(` – ${data.artist || 'Spotify'}`));
+        }
+      } catch {
+        if (this.controller === controller) { status.textContent = 'Playback is unavailable right now. Check back in a little while.'; this.dataset.playing = 'false'; }
+        delay = 60000;
+      } finally {
+        clearTimeout(timeout);
+        if (this.isConnected && this.controller === controller && !document.hidden) {
+          this.timer = setTimeout(this.refresh, delay);
+        }
+      }
+    };
+  }
+  if (!customElements.get('spotify-now-playing')) customElements.define('spotify-now-playing', SpotifyNowPlaying);
+</script>

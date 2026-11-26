@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, getSnippets, getTags } from '../lib/content';
+import '../styles/content.css';
+const tags = getTags([...(await getPosts()), ...(await getSnippets())]);
+---
+<BaseLayout title="Tags" description="Browse articles and snippets by topic."><section class="content-index"><h1>Tags</h1><p>Browse articles and snippets by topic.</p><ul class="content-tag-index">{tags.map(tag => <li><a href={`/tags/${tag.slug}`}>{tag.name} <span>({tag.count})</span></a></li>)}</ul></section></BaseLayout>

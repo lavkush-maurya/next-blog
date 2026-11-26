@@ -42,3 +42,7 @@ yarn-error.log*
 .env
 
 tsconfig.tsbuildinfo
+
+# Local migration browser diagnostics
+.playwright-cli/
+output/playwright/

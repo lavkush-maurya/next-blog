@@ -1,0 +1,57 @@
+---
+interface Repository {
+  languages?: { color?: string | null; name: string }[];
+  stargazerCount: number;
+  forkCount: number;
+  homepageUrl?: string | null;
+  url: string;
+  nameWithOwner?: string;
+}
+interface Props { repo: Repository | string; class?: string }
+const { repo, class: className } = Astro.props;
+const data = typeof repo === 'string' ? undefined : repo;
+const safeUrl = (value?: string | null) => {
+  try { const url = new URL(value || ''); return /^https?:$/.test(url.protocol) ? url.href : undefined; }
+  catch { return undefined; }
+};
+---
+<github-repo data-repo={typeof repo === 'string' ? repo : undefined} class={className}>
+  <span data-details aria-live="polite">
+    {data ? <>
+      {data.languages?.[0]?.name && <span>{data.languages[0].name} · </span>}
+      <span>{data.stargazerCount} stars · {data.forkCount} forks</span>
+      {safeUrl(data.homepageUrl) && <a href={safeUrl(data.homepageUrl)} target="_blank" rel="noopener noreferrer"> Website</a>}
+      {safeUrl(data.url) && <a href={safeUrl(data.url)} target="_blank" rel="noopener noreferrer"> GitHub</a>}
+    </> : 'GitHub statistics unavailable'}
+  </span>
+</github-repo>
+<script>
+  class GithubRepo extends HTMLElement {
+    started = false;
+    connectedCallback() {
+      if (this.started || !this.dataset.repo) return;
+      this.started = true;
+      void this.load();
+    }
+    async load() {
+      const target = this.querySelector('[data-details]');
+      if (!target) return;
+      try {
+        const response = await fetch(`/api/github?repo=${encodeURIComponent(this.dataset.repo!)}`, { signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error('Unavailable');
+        const { repository: repo } = await response.json();
+        const language = repo.languages?.[0]?.name;
+        target.textContent = `${language ? `${language} · ` : ''}${repo.stargazerCount} stars · ${repo.forkCount} forks`;
+        for (const [label, value] of [['Website', repo.homepageUrl], ['GitHub', repo.url]]) {
+          if (!value) continue;
+          const url = new URL(value);
+          if (!['https:', 'http:'].includes(url.protocol)) continue;
+          const link = document.createElement('a');
+          link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = label;
+          target.append(document.createTextNode(' · '), link);
+        }
+      } catch { target.textContent = 'GitHub statistics unavailable'; }
+    }
+  }
+  if (!customElements.get('github-repo')) customElements.define('github-repo', GithubRepo);
+</script>

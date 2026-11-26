@@ -1,0 +1,5 @@
+---
+interface Props { videoURL: string; author: string; title: string; captions?: string }
+const { videoURL, author, title, captions } = Astro.props;
+---
+<figure class="content-media"><figcaption><strong>{title}</strong> — Video by <a href={videoURL}>{author}</a></figcaption><video src={videoURL} controls preload="metadata" aria-label={title}>{captions && <track kind="captions" src={captions} srclang="en" label="English" />}<a href={videoURL}>Download video</a></video></figure>

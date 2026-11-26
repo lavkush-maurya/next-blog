@@ -1,0 +1,9 @@
+---
+import PortfolioLayout from '../../layouts/PortfolioLayout.astro';
+import webflow from '../../legacy/webflow-development.html?raw';
+import fullStack from '../../legacy/full-stack-development.html?raw';
+export function getStaticPaths() {
+  return [{ params: { service: 'webflow-development' }, props: { html: webflow } }, { params: { service: 'full-stack-development' }, props: { html: fullStack } }];
+}
+---
+<PortfolioLayout html={Astro.props.html} />

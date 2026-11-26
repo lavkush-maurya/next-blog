@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ContentList from '../../../components/content/ContentList.astro';
+import { getPosts, POSTS_PER_PAGE } from '../../../lib/content';
+export async function getStaticPaths() {
+  const entries = await getPosts();
+  return Array.from({ length: Math.max(1, Math.ceil(entries.length / POSTS_PER_PAGE)) }, (_, index) => ({ params: { page: String(index + 1) }, props: { entries, page: index + 1 } }));
+}
+const { entries, page } = Astro.props;
+---
+<BaseLayout title={`Journal — Page ${page}`}><ContentList entries={entries} title="The journal." description="Experiments, ideas, and lessons from building websites and products. Written along the way." pageSize={POSTS_PER_PAGE} page={page} /></BaseLayout>

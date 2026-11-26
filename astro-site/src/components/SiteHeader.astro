@@ -1,0 +1,53 @@
+---
+import portfolio from '../legacy/portfolio.html?raw';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const brand = portfolio.match(/<a href="\/" class="brand"[\s\S]*?<\/a>/)?.[0] || '';
+const links = [['Work', '/#work'], ['Blog', '/blog'], ['Snippets', '/snippets'], ['About', '/about'], ['Contact', '/contact']];
+---
+<a class="skip" href={home ? '#work' : '#main'}>Skip to content</a>
+<header class="mast shared-mast">
+  <Fragment set:html={brand} />
+  <nav aria-label="Primary">{links.map(([name, href]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{name}</a>)}</nav>
+  <div class="tools">
+    <button type="button" id="sound" aria-label="Enable sound" aria-pressed="false" title="Enable sound"><span class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-sound-label>Sound off</span></button>
+    <button id="index-open" type="button" aria-haspopup="dialog" aria-controls="index" aria-label="Open navigation menu"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9h24M10 16h18M6 23h20"/></svg></button>
+  </div>
+</header>
+<dialog id="index" data-shared-menu data-home={String(home)} aria-label="Portfolio navigation">
+  <div class="dialog-top"><span>Explore the portfolio</span><button id="index-close" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="menu-emblem" aria-hidden="true"><img src="/assets/wing16.svg" width="500" height="190" alt="" /><span>Find your next destination.</span></div>
+  <nav aria-label="Portfolio navigation">{links.map(([name, href]) => <a href={href}>{name}</a>)}<a href="/resume">Résumé</a></nav>
+</dialog>
+<script is:inline type="module" src="/assets/js/effects.js"></script>
+<script>
+  const menu = document.querySelector<HTMLDialogElement>('[data-shared-menu]');
+  if (menu && menu.dataset.home !== 'true') {
+    document.querySelector('#index-open')?.addEventListener('click', () => menu.showModal());
+    document.querySelector('#index-close')?.addEventListener('click', () => menu.close());
+  }
+  menu?.addEventListener('click', event => { if (event.target === menu) menu.close(); });
+  menu?.addEventListener('close', () => document.querySelector('#index-open')?.setAttribute('aria-expanded', 'false'));
+  document.querySelector('#index-open')?.addEventListener('click', () => document.querySelector('#index-open')?.setAttribute('aria-expanded', 'true'));
+</script>
+<style is:global>
+  .shared-mast #sound{width:auto;min-width:110px;border-radius:24px;display:flex;gap:10px;padding:10px 14px;font:12px var(--body);border:1px solid var(--line);color:var(--muted)}
+  .shared-mast #sound.playing{color:var(--signal);border-color:var(--signal)}
+  .sound-bars{height:18px;display:flex;align-items:center;gap:3px}.sound-bars i{height:3px;width:2px;background:currentColor}
+  #sound.playing .sound-bars i{animation:sound-level .8s ease-in-out infinite alternate}#sound.playing .sound-bars i:nth-child(2){animation-delay:-.6s}#sound.playing .sound-bars i:nth-child(3){animation-delay:-.3s}
+  #index[data-shared-menu]{width:min(880px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:32px;background:linear-gradient(120deg,#0d1519f5,#111d23ed),url('/assets/gotham.webp') center/cover;border:1px solid #65716f;box-shadow:0 30px 120px #000c}
+  #index[data-shared-menu][open]{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px;animation:menu-arrive .28s ease-out}
+  #index .dialog-top{grid-column:1/-1;margin:0;padding-bottom:18px}
+  #index #index-close{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #77817d;color:var(--silver);background:#192226}
+  #index #index-close:hover{color:var(--signal);border-color:var(--signal);transform:rotate(90deg)}
+  #index .menu-emblem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;perspective:600px;color:var(--muted);font-size:13px}
+  #index .menu-emblem img{width:100%;filter:drop-shadow(0 20px 12px #000);transform:rotateY(-16deg) rotateX(12deg);transition:transform .4s}
+  #index .menu-emblem:hover img{transform:rotateY(10deg) rotateX(-6deg)}
+  #index nav a{font-size:clamp(28px,4vw,48px);padding:10px 0;display:flex;justify-content:space-between}#index nav a::after{content:'↗';font-size:22px;color:var(--signal)}
+  @keyframes menu-arrive{from{opacity:0;transform:perspective(900px) rotateX(-8deg) translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes sound-level{to{height:17px}}
+  @media(max-width:620px){.shared-mast #sound{min-width:44px;width:44px;padding:10px;justify-content:center}.shared-mast [data-sound-label]{display:none}#index[data-shared-menu][open]{grid-template-columns:1fr;padding:22px;gap:12px}#index .menu-emblem{display:none}}
+  @media(prefers-reduced-motion:reduce){#index[data-shared-menu][open],#sound.playing .sound-bars i{animation:none}#sound.playing .sound-bars i{height:14px}#index .menu-emblem img{transition:none}}
+</style>
+<style>.shared-mast nav a[aria-current="page"]{color:var(--signal);text-decoration:underline;text-underline-offset:8px}.shared-mast{position:relative;background:#0d1011}.tools #index-open{border-radius:50%;padding:6px;width:44px;height:44px;justify-content:center}:global(.portfolio-home) .shared-mast{position:absolute;background:linear-gradient(#0d111586,transparent)}</style>
+

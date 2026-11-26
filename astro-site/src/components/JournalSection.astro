@@ -1,0 +1,13 @@
+---
+import { getPosts } from '../lib/content';
+const latest = (await getPosts())[0];
+---
+<section class="section journal-discovery" aria-labelledby="journal-heading">
+  <div class="journal-heading"><h2 id="journal-heading">From the<br />workbench<span>.</span></h2><p>Things I’ve learned.<br />Things you can use.</p></div>
+  <div class="journal-paths">
+    <a class="journal-path" href="/blog"><span class="journal-icon" aria-hidden="true">↗</span><div><h3>The journal</h3><p>Ideas, experiments, and lessons from building for the web.</p>{latest && <small>Latest: {latest.data.title}</small>}</div></a>
+    <a class="journal-path" href="/snippets"><span class="journal-icon code-icon" aria-hidden="true">&lt;/&gt;</span><div><h3>Code to keep</h3><p>Small, useful snippets. Ready for your next project.</p><small>Explore the snippet library</small></div></a>
+  </div>
+</section>
+<style>.journal-discovery{background:#171d20;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.15fr;gap:7vw}.journal-heading h2{font-size:clamp(54px,6.6vw,108px)}.journal-heading p{color:var(--muted);margin-top:26px;font-size:18px}.journal-path{display:flex;gap:26px;align-items:start;padding:30px 0;border-top:1px solid var(--line)}.journal-path:last-child{border-bottom:1px solid var(--line)}.journal-path h3{font:700 clamp(32px,3vw,48px) var(--display);text-transform:uppercase}.journal-path p{max-width:40ch;color:var(--muted);margin:12px 0 20px}.journal-path small{display:block;max-width:48ch;color:var(--signal);line-height:1.6}.journal-icon{font-size:38px;color:var(--signal);min-width:46px}.code-icon{font-size:24px;padding-top:8px}.journal-path:hover h3{color:var(--signal)}@media(max-width:760px){.journal-discovery{grid-template-columns:1fr;gap:32px}.journal-heading p br{display:none}}</style>
+

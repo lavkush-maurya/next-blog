@@ -1,0 +1,10 @@
+<!-- The homepage mounts this control with its Lenis scroll handler in night.js. -->
+<script is:inline type="module">
+  import { mountGrappleScrollbar } from '/assets/js/grapple-scrollbar.js';
+  if (!document.body.classList.contains('portfolio-home')) {
+    mountGrappleScrollbar(
+      top => window.scrollTo({ top, behavior: 'instant' }),
+      matchMedia('(prefers-reduced-motion: reduce)'),
+    );
+  }
+</script>

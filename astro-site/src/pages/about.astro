@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileSections from '../components/ProfileSections.astro';
+import { getEntry, render } from 'astro:content';
+import '../styles/content.css';
+const entry = await getEntry('authors', 'default');
+if (!entry) throw new Error('Missing author profile');
+const { Content } = await render(entry);
+---
+<BaseLayout title="About Lavkush"><article class="content-article"><header class="profile-intro"><div><h1>Behind<br />the build.</h1><p>I’m Lavkush Maurya. I build websites and products, from the first interface to the integrations that make them work.</p><p class="profile-location">Based in Bengaluru, India · Available for freelance projects</p></div><img src="/assets/lavkush.webp" width="500" height="500" alt="Lavkush Maurya" /></header><ProfileSections><Content /></ProfileSections></article></BaseLayout>

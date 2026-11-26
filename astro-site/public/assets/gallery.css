@@ -1,0 +1,14 @@
+.gallery-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:24px}
+.gallery-footer[hidden],.feature[hidden],#load-projects[hidden]{display:none}
+.gallery-status{display:grid;gap:7px;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.gallery-status progress{width:100%;height:2px;border:0;color:var(--signal);background:var(--line);appearance:none}
+.gallery-status progress::-webkit-progress-bar{background:var(--line)}
+.gallery-status progress::-webkit-progress-value{background:var(--signal);transition:width .45s}
+.gallery-status progress::-moz-progress-bar{background:var(--signal)}
+#load-projects{display:inline-flex;align-items:center;gap:24px;min-height:44px;padding:10px 16px;border:1px solid #898f8f;border-radius:2px;font-size:.88rem;transition:color .22s,border-color .22s}
+#load-projects span{transition:transform .22s}
+#load-projects:hover,#load-projects:focus-visible{color:var(--signal);border-color:var(--signal)}
+#load-projects:hover span{transform:translateY(2px)}
+.feature .cover img{object-position:center}
+@media(prefers-reduced-motion:no-preference){.feature.appended{animation:project-reveal .48s cubic-bezier(.19,.8,.2,1) backwards;animation-delay:var(--card-delay,0ms)}
+@keyframes project-reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}

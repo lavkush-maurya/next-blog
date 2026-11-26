@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="m2 2 10 4-6 2-2 6z" fill="#f6f4ec" stroke="#101719" stroke-width="1.35"/>
+    <g transform="rotate(-27 18 18)" fill="none" stroke="#101719" stroke-width="3.2">
+      <path id="ridge" d="M8 23v-6a9 9 0 0 1 18 0v2m-1 4 1-2M11 26c2-4 0-7 1-11a5.9 5.9 0 0 1 11 2c0 5-1 8-3 10m-6-1c2-4 1-8 1-10a2.7 2.7 0 0 1 5.2 1c.2 4-.4 6-2 8m-1-4 .5-4"/>
+      <use href="#ridge" stroke="#dfe7df" stroke-width="1.15"/>
+    </g>
+  </g>
+</svg>

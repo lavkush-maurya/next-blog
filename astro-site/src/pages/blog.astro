@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentList from '../components/content/ContentList.astro';
+import { getPosts, POSTS_PER_PAGE } from '../lib/content';
+const entries = await getPosts();
+---
+<BaseLayout title="Journal" description="Articles about web development, technology, and life."><ContentList entries={entries} title="The journal." description="Experiments, ideas, and lessons from building websites and products. Written along the way." pageSize={POSTS_PER_PAGE} /></BaseLayout>

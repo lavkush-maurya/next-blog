@@ -1,0 +1,5 @@
+---
+interface Props { musicURL: string; artist: string; title: string }
+const { musicURL, artist, title } = Astro.props;
+---
+<figure class="content-media"><figcaption><strong>{title}</strong> — {artist}</figcaption><audio src={musicURL} controls preload="metadata" aria-label={`${title} by ${artist}`}><a href={musicURL}>Download audio</a></audio></figure>

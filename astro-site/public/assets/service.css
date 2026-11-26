@@ -1,0 +1,10 @@
+.service-page header,.service-page main,.service-page footer{max-width:1600px;margin:auto;padding-inline:var(--pad)}
+.service-page header,.service-page footer{display:flex;align-items:center;justify-content:space-between;padding-block:18px;border-bottom:1px solid var(--line);gap:14px;flex-wrap:wrap}
+.service-intro{display:grid;grid-template-columns:1fr .85fr;gap:6vw;align-items:center;padding:8vh 0}
+.service-page h1{font-size:clamp(54px,6.7vw,114px);line-height:.91;letter-spacing:-.03em}
+.service-intro p:not(.kicker),.brief p{max-width:57ch;color:#c4cecd}
+.service-intro figure img{width:100%;height:auto;display:block;aspect-ratio:1.5}
+.service-intro figcaption{padding:12px 0;display:grid;gap:4px}.service-intro figcaption strong{font:700 26px var(--display)}.service-intro figcaption span{color:var(--muted);font-size:14px}
+.scope,.brief{border-top:1px solid var(--line);padding-block:clamp(32px,5vw,72px)}
+.service-page h2{font:700 clamp(36px,5vw,78px)/1 var(--display);text-transform:uppercase}.brief p{margin:18px 0 22px}.service-page footer{border-top:1px solid var(--line);font-size:14px}
+@media(max-width:700px){.service-intro,.service-page .services{grid-template-columns:1fr}.service-intro{padding-block:32px}}

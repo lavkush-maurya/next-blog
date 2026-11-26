@@ -1,0 +1,5 @@
+---
+interface Props { src: string | { src: string }; alt?: string; width?: number | string; height?: number | string; title?: string; className?: string; class?: string; priority?: boolean; [key: string]: unknown }
+const { src, alt = '', width, height, title, className, class: cssClass, priority = false } = Astro.props;
+---
+<img src={typeof src === 'string' ? src : src.src} alt={alt} width={width} height={height} title={title} class:list={[className, cssClass]} loading={priority ? 'eager' : 'lazy'} decoding="async" />

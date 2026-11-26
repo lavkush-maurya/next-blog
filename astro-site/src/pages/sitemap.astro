@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+const posts = await getCollection('blog', ({data}) => !data.draft);
+const snippets = await getCollection('snippets', ({data}) => !data.draft);
+---
+<BaseLayout title="Site map"><h1>Site map</h1><nav><ul>{['blog','snippets','projects','about','resume','contact','tags','todo'].map(page => <li><a href={`/${page}`}>{page}</a></li>)}</ul></nav><h2>Blog</h2><ul>{posts.map(post => <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>)}</ul><h2>Snippets</h2><ul>{snippets.map(post => <li><a href={`/snippets/${post.id}`}>{post.data.title}</a></li>)}</ul><h2>Services</h2><ul><li><a href="/services/webflow-development/">Webflow development</a></li><li><a href="/services/full-stack-development/">Full stack development</a></li></ul></BaseLayout>

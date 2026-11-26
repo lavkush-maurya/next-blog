@@ -1,0 +1,119 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import ViewCounter from '../components/ViewCounter.astro';
+import { codeAnnotations, entryUrl, formatDate, readingMinutes, tagSlug, type ContentEntry } from '../lib/content';
+import '../styles/content.css';
+interface Props { entry: ContentEntry; headings: MarkdownHeading[]; previous?: ContentEntry; next?: ContentEntry }
+const { entry, headings, previous, next } = Astro.props;
+const toc = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4);
+---
+<BaseLayout title={entry.data.title} description={entry.data.summary} image={entry.data.images[0]}>
+  <article class="content-article" data-article data-code-annotations={JSON.stringify(codeAnnotations(entry.body))}>
+    <header class="article-header">
+      <a href={`/${entry.collection}`}>← All {entry.collection === 'blog' ? 'posts' : 'snippets'}</a>
+      <h1>{entry.data.title}</h1>
+      <p class="article-meta"><time datetime={entry.data.date}>{formatDate(entry.data.date)}</time> · {readingMinutes(entry)} min read · Lavkush Maurya</p>
+      <ViewCounter slug={entry.id} />
+      <div class="content-tags">{entry.data.tags.map(tag => <a href={`/tags/${tagSlug(tag)}`}>#{tag}</a>)}</div>
+    </header>
+    <div class:list={['reading-layout', {'has-toc': toc.length > 0}]}>
+    {toc.length > 0 && <aside class="reading-rail"><details class="content-toc" open><summary>On this page</summary><nav aria-label="Table of contents"><ol>{toc.map(heading => <li style={`margin-inline-start: ${(heading.depth - 2) * 1}rem`}><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol></nav></details><a class="reading-top" href="#main">Back to title ↑</a></aside>}
+    <div class="content-prose"><slot /></div>
+    </div>
+    <nav class="content-pagination article-neighbors" aria-label="More articles">
+      {previous ? <a href={entryUrl(previous)}>← {previous.data.title}</a> : <span />}
+      {next && <a href={entryUrl(next)}>{next.data.title} →</a>}
+    </nav>
+  </article>
+  <dialog class="content-lightbox" aria-label="Enlarged image"><button type="button" data-close-image>Close image ×</button><img alt="" /></dialog>
+</BaseLayout>
+<script>
+  function setupArticles() {
+    document.querySelectorAll<HTMLElement>('[data-article]').forEach(article => {
+      if (article.dataset.ready) return;
+      article.dataset.ready = 'true';
+      const annotations: { title: string; highlights: number[]; numbered: boolean }[] = JSON.parse(article.dataset.codeAnnotations || '[]');
+      article.querySelectorAll<HTMLElement>('.content-prose pre').forEach((pre, index) => {
+        const code = pre.querySelector('code');
+        if (!code) return;
+        const original = code.textContent || '';
+        const annotation = annotations[index];
+        const wrapper = document.createElement('div');
+        wrapper.className = 'content-code';
+        pre.before(wrapper);
+        wrapper.append(pre);
+        if (annotation?.title) {
+          const title = document.createElement('div');
+          title.className = 'content-code-title';
+          title.textContent = annotation.title;
+          wrapper.prepend(title);
+        }
+        pre.tabIndex = 0;
+        pre.setAttribute('aria-label', annotation?.title || 'Code example');
+        pre.classList.toggle('numbered', annotation?.numbered || false);
+        code.querySelectorAll<HTMLElement>('.line').forEach((line, lineIndex) => {
+          line.classList.toggle('highlighted', annotation?.highlights.includes(lineIndex + 1) || false);
+          line.dataset.line = String(lineIndex + 1);
+        });
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'content-copy';
+        button.textContent = 'Copy';
+        button.setAttribute('aria-label', 'Copy code');
+        const status = document.createElement('span');
+        status.className = 'content-sr-only';
+        status.setAttribute('role', 'status');
+        wrapper.append(button, status);
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(original);
+            button.textContent = 'Copied!';
+            status.textContent = 'Code copied to clipboard.';
+          } catch {
+            button.textContent = 'Select code';
+            const selection = window.getSelection();
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+            status.textContent = 'Clipboard unavailable. Code selected; use your keyboard to copy.';
+          }
+          window.setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+        });
+      });
+      const dialog = document.querySelector<HTMLDialogElement>('.content-lightbox');
+      if (!dialog) return;
+      dialog.querySelector('[data-close-image]')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      article.querySelectorAll<HTMLImageElement>('.content-prose img').forEach(img => {
+        if (img.closest('a, button') || img.classList.contains('content-emoji')) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'content-image-button';
+        button.setAttribute('aria-label', `Enlarge image: ${img.alt || 'article image'}`);
+        img.before(button);
+        button.append(img);
+        button.addEventListener('click', () => {
+          const enlarged = dialog.querySelector('img')!;
+          enlarged.src = img.currentSrc || img.src;
+          enlarged.alt = img.alt;
+          dialog.showModal();
+        });
+      });
+    });
+  }
+  setupArticles();
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.content-toc a')];
+  const sections = tocLinks.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter((el): el is HTMLElement => !!el);
+  const observer = new IntersectionObserver(entries => {
+    const visible = entries.find(entry => entry.isIntersecting);
+    if (!visible) return;
+    tocLinks.forEach(link => {
+      if (decodeURIComponent(link.hash.slice(1)) === visible.target.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }, {rootMargin: '-10% 0px -65% 0px'});
+  sections.forEach(section => observer.observe(section));
+  document.addEventListener('astro:page-load', setupArticles);
+</script>

@@ -1,0 +1,11 @@
+---
+const accounts = [
+  ['GitHub', 'https://github.com/lavkush-maurya'],
+  ['Twitter', 'https://twitter.com/lavvkushh'],
+  ['LinkedIn', 'https://www.linkedin.com/in/lavkushmaurya04'],
+  ['Email', 'mailto:lavkushmaurya147@gmail.com'],
+  ['Facebook', 'https://facebook.com/lavvkushh'],
+  ['YouTube', 'https://www.youtube.com/lavkush04'],
+];
+---
+<aside class="content-social"><p>Get in touch with me via my social media accounts:</p><nav aria-label="Social accounts">{accounts.map(([name, href]) => <a href={href} rel="noopener noreferrer">{name}</a>)}</nav></aside>

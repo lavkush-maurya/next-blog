@@ -1,0 +1,13 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import Image from '../../components/content/Image.astro';
+import { getSnippets } from '../../lib/content';
+export async function getStaticPaths() {
+  const entries = await getSnippets();
+  return entries.map((entry, index) => ({ params: { slug: entry.id }, props: { entry, previous: entries[index + 1], next: entries[index - 1] } }));
+}
+const { entry, previous, next } = Astro.props;
+const { Content, headings } = await render(entry);
+---
+<ArticleLayout entry={entry} headings={headings} previous={previous} next={next}><Content components={{ Image }} /></ArticleLayout>

@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContentList from '../../components/content/ContentList.astro';
+import { getSnippets } from '../../lib/content';
+const entries = await getSnippets();
+---
+<BaseLayout title="Snippets" description="Useful code snippets and practical development tips."><ContentList entries={entries} title="Code to keep." description="Small solutions to familiar problems. A collection of snippets to save you a little time on your next build." /></BaseLayout>

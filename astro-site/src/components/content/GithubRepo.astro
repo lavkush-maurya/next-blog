@@ -1,0 +1,5 @@
+---
+interface Props { repo: { name?: string; url: string; homepageUrl?: string; languages?: { name: string; color?: string }[]; stargazerCount?: number; forkCount?: number } }
+const { repo } = Astro.props;
+---
+<aside class="content-repo"><a href={repo.url}>{repo.name || 'View repository on GitHub'}</a>{repo.languages?.[0] && <span>{repo.languages[0].name}</span>}<span>★ {repo.stargazerCount ?? 0} stars · {repo.forkCount ?? 0} forks</span>{repo.homepageUrl && <a href={repo.homepageUrl}>Visit website</a>}</aside>

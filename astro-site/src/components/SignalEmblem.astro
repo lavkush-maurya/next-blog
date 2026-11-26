@@ -1,0 +1,13 @@
+<div class="signal-emblem" aria-hidden="true">
+  <div class="signal-orbit"></div>
+  <img src="/assets/wing16.svg" width="500" height="190" alt="" />
+  <span>Ready when you are.</span>
+</div>
+<style>
+  .signal-emblem{position:relative;min-height:300px;display:grid;place-items:center;perspective:700px;overflow:hidden;background:radial-gradient(ellipse at center,#c9b27515,transparent 65%)}
+  .signal-emblem img{width:85%;position:relative;filter:drop-shadow(0 28px 12px #000);transform:rotateX(18deg) rotateY(-14deg);transition:transform .6s}
+  .signal-emblem:hover img{transform:rotateX(-8deg) rotateY(14deg) translateZ(20px)}
+  .signal-orbit{position:absolute;width:230px;height:230px;border:1px solid #e4bc7140;border-radius:50%;transform:rotateX(55deg);box-shadow:0 0 0 35px #e4bc7106,0 0 0 70px #e4bc7104}
+  .signal-emblem span{position:absolute;bottom:24px;color:var(--muted);font-size:13px}
+  @media(prefers-reduced-motion:reduce){.signal-emblem img{transition:none}}
+</style>

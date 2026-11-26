@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SignalEmblem from '../components/SignalEmblem.astro';
+import { getEntry, render } from 'astro:content';
+import '../styles/content.css';
+const entry = await getEntry('pages', 'contact');
+if (!entry) throw new Error('Missing contact content');
+const { Content } = await render(entry);
+---
+<BaseLayout title="Contact" description="Discuss a project with Lavkush Maurya."><article class="content-article"><header class="contact-intro"><h1>Have something<br />in mind?</h1><div><p>A new website, an integration, or an idea that needs building. Tell me where you’d like to take it.</p><a href="mailto:lavkushmaurya147@gmail.com">lavkushmaurya147@gmail.com ↗</a></div></header><div class="contact-workspace"><SignalEmblem /><div class="content-prose"><Content /></div></div></article></BaseLayout>
+<style is:global>.content-prose form{display:grid;gap:20px}.content-prose label{display:block;margin-bottom:6px}.content-prose input,.content-prose textarea{display:block;width:100%;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:12px;font:inherit}.content-prose form button{justify-self:start;background:var(--accent);color:var(--bg);padding:10px 30px;border:0;border-radius:5px}</style>

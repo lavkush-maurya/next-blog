@@ -1,0 +1,5 @@
+---
+interface Props { photoURL: string; author: string }
+const { photoURL, author } = Astro.props;
+---
+<p class="content-credit">Photo by <a href={photoURL} rel="noreferrer">{author}</a> on <a href="https://unsplash.com/" rel="noreferrer">Unsplash</a></p>

@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContentList from '../../components/content/ContentList.astro';
+import { getPosts, getSnippets, getTags, tagSlug } from '../../lib/content';
+export async function getStaticPaths() {
+  const all = [...(await getPosts()), ...(await getSnippets())].sort((a, b) => Date.parse(b.data.date) - Date.parse(a.data.date));
+  return getTags(all).map(tag => ({ params: { tag: tag.slug }, props: { tag, entries: all.filter(entry => entry.data.tags.some(name => tagSlug(name) === tag.slug)) } }));
+}
+const { tag, entries } = Astro.props;
+---
+<BaseLayout title={`Tag: ${tag.name}`}><ContentList title={`Tag: #${tag.name}`} entries={entries} description={`Articles and snippets about ${tag.name}.`} /><a href={`/tags/${tag.slug}/feed.xml`}>Subscribe to this tag via RSS</a></BaseLayout>

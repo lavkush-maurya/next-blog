@@ -1,0 +1,7 @@
+---
+interface Props { emoji: string; size?: string; className?: string }
+const { emoji, className = '' } = Astro.props;
+const symbols: Record<string, string> = { 'clinking-beer-mugs': '🍻', eyes: '👀', warning: '⚠️', broom: '🧹', guard: '💂', 'man-shrugging': '🤷‍♂️', owl: '🦉', 'cross-mark': '❌', sparkles: '✨', rocket: '🚀' };
+Object.assign(symbols, { 'waving hand': '👋', 'atom-symbol': '⚛️', 'folded-hands': '🙏', 'inbox-tray': '📥', 'man-technologist': '👨‍💻', 'party-popper': '🎉' });
+---
+{emoji && <span class:list={['content-emoji', className]} role="img" aria-label={emoji.replaceAll('-', ' ')}>{symbols[emoji] || emoji}</span>}

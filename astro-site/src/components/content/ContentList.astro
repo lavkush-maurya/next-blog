@@ -1,0 +1,56 @@
+---
+import { entryUrl, formatDate, tagSlug, type ContentEntry } from '../../lib/content';
+import '../../styles/content.css';
+interface Props { entries: ContentEntry[]; title: string; description?: string; page?: number; pageSize?: number; base?: string }
+const { entries, title, description = 'Writing about web development, technology, and life.', page = 1, pageSize = entries.length || 1, base = '/blog' } = Astro.props;
+const totalPages = Math.ceil(entries.length / pageSize);
+const pageUrl = (number: number) => number === 1 ? base : `${base}/page/${number}`;
+const isSnippets = entries[0]?.collection === 'snippets';
+---
+<section class:list={['content-index', { 'snippet-index': isSnippets }]} data-content-list>
+  <header><h1>{title}</h1><p>{description}</p></header>
+  <label class="content-search">Search {title.toLowerCase()}<input type="search" placeholder="Search titles, summaries, or tags…" data-content-search /></label>
+  <p data-search-status role="status" aria-live="polite"></p>
+  <ul class="content-list">
+    {entries.map((entry, index) => <li data-entry data-search={`${entry.data.title} ${entry.data.summary} ${entry.data.tags.join(' ')}`.toLowerCase()} data-current-page={index >= (page - 1) * pageSize && index < page * pageSize ? 'true' : 'false'} hidden={index < (page - 1) * pageSize || index >= page * pageSize}>
+      <article>
+        {!isSnippets && <a class="entry-image" href={entryUrl(entry)} tabindex="-1" aria-hidden="true"><img src={entry.data.images[0] || '/assets/gotham.webp'} alt="" loading="lazy" width="800" height="450" /></a>}
+        {isSnippets && <div class="snippet-language"><span aria-hidden="true">&lt;/&gt;</span>{entry.data.type || entry.data.tags[0] || 'Code'}</div>}
+        <time datetime={entry.data.date}>{formatDate(entry.data.date)}</time>
+        <h2><a href={entryUrl(entry)}>{entry.data.title}</a></h2>
+        <div class="content-tags">{entry.data.tags.map(tag => <a href={`/tags/${tagSlug(tag)}`}>#{tag}</a>)}</div>
+        <p>{entry.data.summary}</p><a href={entryUrl(entry)} aria-label={`Read ${entry.data.title}`}>Read {entry.collection === 'snippets' ? 'snippet' : 'article'} →</a>
+      </article>
+    </li>)}
+  </ul>
+  {!entries.length && <p>No posts found.</p>}
+  {totalPages > 1 && <nav class="content-pagination" aria-label="Pagination" data-pagination>
+    {page > 1 ? <a href={pageUrl(page - 1)} rel="prev">← Previous</a> : <span />}
+    <span>Page {page} of {totalPages}</span>
+    {page < totalPages ? <a href={pageUrl(page + 1)} rel="next">Next →</a> : <span />}
+  </nav>}
+</section>
+<script>
+  function setupSearch() {
+    document.querySelectorAll<HTMLElement>('[data-content-list]').forEach(root => {
+      const input = root.querySelector<HTMLInputElement>('[data-content-search]');
+      if (!input || input.dataset.ready) return;
+      input.dataset.ready = 'true';
+      const update = () => {
+        const query = input.value.trim().toLowerCase();
+        let count = 0;
+        root.querySelectorAll<HTMLElement>('[data-entry]').forEach(item => {
+          const visible = query ? item.dataset.search!.includes(query) : item.dataset.currentPage === 'true';
+          item.hidden = !visible;
+          if (visible) count++;
+        });
+        root.querySelector<HTMLElement>('[data-pagination]')?.toggleAttribute('hidden', !!query);
+        root.querySelector<HTMLElement>('[data-search-status]')!.textContent = query ? `${count} result${count === 1 ? '' : 's'} found.` : '';
+      };
+      input.addEventListener('input', update);
+      update();
+    });
+  }
+  setupSearch();
+  document.addEventListener('astro:page-load', setupSearch);
+</script>

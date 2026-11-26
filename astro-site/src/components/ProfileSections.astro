@@ -1,0 +1,19 @@
+---
+// Content is trusted local MDX, already rendered by Astro.
+const html = await Astro.slots.render('default');
+const parts = html.split(/(?=<h2[\s>])/);
+---
+<div class="profile-sections">
+  {parts.filter(part => /^<h2[\s>]/.test(part)).map(part => {
+    const heading = part.match(/^<h2[\s\S]*?<\/h2>/)?.[0] || '';
+    return <section class="profile-chapter"><div set:html={heading} /><div class="content-prose" set:html={part.slice(heading.length)} /></section>;
+  })}
+</div>
+<style is:global>
+  .page-content .profile-chapter{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.5fr);gap:8vw;padding:52px 0;border-bottom:1px solid var(--line)}
+  .page-content .profile-chapter h2{font:700 clamp(32px,4vw,58px)/1.05 var(--display);margin:0;max-width:15ch}
+  .page-content .profile-chapter .content-prose{margin:0;max-width:72ch}
+  .page-content .profile-chapter .content-prose>:first-child{margin-top:0}
+  .page-content .profile-chapter h3{border-left:2px solid var(--signal);padding-left:18px}
+  @media(max-width:700px){.page-content .profile-chapter{grid-template-columns:1fr;gap:24px;padding:36px 0}}
+</style>
