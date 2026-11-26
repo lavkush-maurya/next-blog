@@ -46,3 +46,14 @@ tsconfig.tsbuildinfo
 # Local migration browser diagnostics
 .playwright-cli/
 output/playwright/
+
+# Astro build output and local recovery copy (Next.js is retained in Git history)
+.migration-retired/
+astro-site/
+.astro/
+dist/
+.env.*
+!.env.example
+!src/pages/*.xml.ts
+!src/pages/tags/*/*.xml.ts
+.env*

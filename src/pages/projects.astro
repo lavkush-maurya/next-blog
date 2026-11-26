@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GithubRepo from '../components/GithubRepo.astro';
+import { projectsData } from '../../data/projectsData';
+const projects = projectsData as { title: string; url: string; imgSrc: string; description?: string; builtWith?: string[]; repo?: string }[];
+const repository = (value = '') => {
+  const name = value.replace(/^https?:\/\//, '').replace(/^github\.com\//, '').replace(/\/$/, '');
+  return /^[\w.-]+\/[\w.-]+$/.test(name) ? name : undefined;
+};
+---
+<BaseLayout title="Selected projects">
+  <h1>Selected projects<span>.</span></h1>
+  <p>Websites, applications, and experiments. <a href="/#work">Explore the latest portfolio showcase ↗</a></p>
+  <div class="projects">{projects.map(project => <article><a href={project.url} target="_blank" rel="noopener noreferrer"><img src={project.imgSrc} alt={project.title} loading="lazy" /><h2>{project.title} ↗</h2></a><p>{project.description}</p><ul aria-label="Built with">{project.builtWith?.map(technology => <li>{technology}</li>)}</ul>{repository(project.repo) && <GithubRepo repo={repository(project.repo)!} />}</article>)}</div>
+</BaseLayout>
+<style>.projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px;margin-top:48px}article{border-top:1px solid var(--border);padding-top:24px}article img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:6px}article a{text-decoration:none}h2{font-size:1.4rem}p{color:var(--muted)}ul{display:flex;gap:10px;list-style:none;padding:0;flex-wrap:wrap}li{font-size:.8rem;color:var(--accent)}h1 span{color:var(--accent)}</style>

@@ -1,0 +1,10 @@
+.migration-retired
+astro-site
+.next
+.astro
+node_modules
+output
+.playwright-cli
+.env
+.env.*
+!.env.example

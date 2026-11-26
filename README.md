@@ -1,35 +1,28 @@
-# My 🏠 on the ☁️
+# Astro portfolio
 
-Explore my personal blog dedicated to over-engineering and software development insights.
+Canonical domain: https://www.lavkushmaurya.in.
 
-## Why This Blog?
+The repository root is now the Astro app. MDX remains the content source; Next.js is retired.
 
-> **Sharing is learning!**
+## Development
 
-I created this blog to document my journey as a software engineer and share valuable insights with others. Writing about new technologies and concepts helps me deepen my understanding, and I hope my blog serves as a useful resource for web development, eCommerce, and related fields.
+Use Node 22.12+ within Node 22. Run `npm ci`, then `npm run dev` and open http://127.0.0.1:4321.
 
-Feel free to leave comments and feedback—your thoughts are always welcome! 🍻
+Validate with `npm run build` and `npm run check:routes`. The route audit checks internal links, assets, canonical URLs and draft exclusions.
 
-## Technology Stack
+## Editing
 
-This blog is hosted on [Vercel](https://vercel.com/) and built with [Next.js](https://nextjs.org/) and [Tailwind CSS](https://tailwindcss.com/), using the **Tailwind Nextjs Starter Blog**.
+- [Blog](data/blog), [snippets](data/snippets), [authors and résumé](data/authors), [contact](data/pages)
+- [Shared layouts](src/layouts), [portfolio snapshots](src/legacy), [assets](public/assets)
 
-A big shoutout to [Timothy Lin](https://twitter.com/timlrxx) for creating a minimal, lightweight, and highly customizable blog starter.
+Navigation uses ordinary document loads, not a client-side router. Shared layouts initialize navigation, audio and the desktop Batman scrollbar on each page.
 
-### Major Enhancements:
+## Deployment
 
-- ⚛️ Upgraded to **React 18** and **Next.js 13**
-- 🎉 Introduced **TypeScript** and adopted [Conventional Commits](https://www.conventionalcommits.org/)
-- 🌙 Implemented dark mode theming with [GitHub dark dimmed](https://github.blog/changelog/2021-04-14-dark-and-dimmed-themes-are-now-generally-available/) colors for improved readability
-- 🖥️ Revamped UI with a new homepage design, added `ProfileCard`, `CareerTimeline` components, and created `/snippets` and `/resume` pages
-- 📈 Updated `mdx-bundler`, `rehype`, and `remark` plugins to their latest versions
+Vercel builds the repository root using the Astro preset and Node 22. Static content is prerendered; the Vercel adapter bundles API routes as server functions. Use local development or a Vercel preview deployment to test APIs; `astro preview` cannot emulate Vercel functions.
 
-## Assets
+See [runtime integrations](README-integrations.md) and [.env.example](.env.example). Never commit credentials.
 
-The images used in this blog are sourced from [Unsplash](https://unsplash.com/), GIFs from [GIPHY](https://giphy.com/), and illustrations from [Storyset](https://storyset.com/).
+## Recovery
 
-A heartfelt thank you for these free resources! 🙏
-
----
-
-**Copyright (c) 2024 Lavkush Maurya - All rights reserved.**
+Commit `58707dc` preserves the complete Next.js app and pre-promotion Astro migration. Retired files also remain locally in ignored `.migration-retired/`, excluded from deployments. The separate original HTML portfolio project is preserved.
