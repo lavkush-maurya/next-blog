@@ -1,9 +1,9 @@
 /* The stage sticks only when the entire hero can fit in the viewport. */
 .wing-sequence { position: relative; }
 @media (min-width: 801px) and (min-height: 610px) and (prefers-reduced-motion: no-preference) {
-  .wing-sequence.enhanced { height: 226svh; }
-  .wing-sequence.enhanced .stage-frame { max-height: 63svh; }
-  .wing-sequence.enhanced .hero {
+  .wing-sequence { height: 226svh; }
+  .wing-sequence .stage-frame { max-height: 63svh; }
+  .wing-sequence .hero {
     position: sticky;
     top: 0;
     height: 100svh;

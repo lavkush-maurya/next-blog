@@ -6,6 +6,6 @@ const entry = await getEntry('authors', 'resume');
 if (!entry) throw new Error('Missing resume content');
 const { Content } = await render(entry);
 ---
-<BaseLayout title="Résumé"><article class="content-article"><h1>Résumé.</h1><button id="print-resume" type="button">Print / save PDF</button><div class="content-prose"><Content /></div></article></BaseLayout>
+<BaseLayout title="Resume"><article class="content-article"><h1>Resume.</h1><button id="print-resume" type="button">Print / save PDF</button><div class="content-prose"><Content /></div></article></BaseLayout>
 <script>document.querySelector('#print-resume')?.addEventListener('click', () => window.print());</script>
 <style is:global>@media print{.shared-mast,.shared-footer,.spotify,#index,.skip,#print-resume,astro-dev-toolbar{display:none!important}body{background:white!important;color:black!important}body>main{width:100%;padding:0}.content-prose{max-width:none}.content-prose a{color:inherit!important}}</style>

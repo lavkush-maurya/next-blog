@@ -4,8 +4,8 @@ const music = document.createElement('audio');
 music.loop = true;
 music.preload = 'none';
 music.src = new URL('../dark-walk.mp3',import.meta.url).href;
-let ctx, master, muted = true;
-try { muted = localStorage.getItem('lm-effects-muted') !== 'false'; } catch {}
+let ctx, master, muted = false;
+try { muted = localStorage.getItem('lm-effects-muted') === 'true'; } catch {}
 function update() {
   const playing = !!Audio && !muted && ctx?.state === 'running' && !music.paused;
   button.disabled = !Audio;

@@ -2,7 +2,7 @@
 import { getPosts } from '../lib/content';
 const latest = (await getPosts())[0];
 ---
-<section class="section journal-discovery" aria-labelledby="journal-heading">
+<section id="workbench" class="section journal-discovery" aria-labelledby="journal-heading">
   <div class="journal-heading"><h2 id="journal-heading">From the<br />workbench<span>.</span></h2><p>Things I’ve learned.<br />Things you can use.</p></div>
   <div class="journal-paths">
     <a class="journal-path" href="/blog"><span class="journal-icon" aria-hidden="true">↗</span><div><h3>The journal</h3><p>Ideas, experiments, and lessons from building for the web.</p>{latest && <small>Latest: {latest.data.title}</small>}</div></a>

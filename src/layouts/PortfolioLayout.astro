@@ -13,13 +13,16 @@ const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*
 let body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
 body = body.replace(/(?:\.\.\/)*assets\//g, '/assets/');
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const main = (body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || '').replace(/<footer[\s\S]*?<\/footer>/, '');
+let main = (body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || '').replace(/<footer[\s\S]*?<\/footer>/, '');
+main = main.replace('class="wing-sequence"', 'class="wing-sequence enhanced"');
 // Audio is loaded by the shared header on every page.
 const scripts = [...body.matchAll(/<script[\s\S]*?<\/script>/g)].map(match => match[0]).filter(script => !script.includes('/assets/js/effects.js')).join('');
 ---
 <!doctype html>
 <html lang="en-IN"><head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preload" href="/assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/assets/fonts/DMSans-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title><meta name="description" content={description} />
   <link rel="canonical" href={canonical} /><meta name="theme-color" content="#101212" />
   <meta property="og:type" content="website" /><meta property="og:title" content={title} />

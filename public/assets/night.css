@@ -1,4 +1,4 @@
-@font-face{font-family:Barlow Condensed;src:url(fonts/BarlowCondensed-Bold.ttf) format('truetype');font-weight:700;font-display:swap}
+@font-face{font-family:Barlow Condensed;src:url(fonts/BarlowCondensed-Bold.ttf) format('truetype');font-weight:700;font-display:optional}
 :root{color-scheme:dark;--ink:#0d1011;--silver:#edf0ee;--muted:#acb4b4;--line:#404646;--signal:#e4bc71;--pad:clamp(22px,5.6vw,100px);--display:'Barlow Condensed','Arial Narrow',sans-serif;--body:'DM Sans',sans-serif}
 *{box-sizing:border-box}body{margin:0;color:var(--silver);background:var(--ink);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,summary{font:inherit;color:inherit;cursor:pointer}button{background:none;border:0}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--signal);outline-offset:4px}h1,h2,h3,p,figure,dl,dd{margin:0}h1,h2,h3{line-height:1}::selection{color:var(--ink);background:var(--signal)}.skip{position:fixed;z-index:9;transform:translateY(-140%);background:white;color:black;padding:12px}.skip:focus{transform:none}
 @media(hover:hover) and (pointer:fine){
@@ -54,6 +54,8 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .career-track>li:first-child:before{background:var(--signal)}
 .career-date{color:var(--signal);font-size:12px;letter-spacing:.06em}.career-track h3{font:700 clamp(32px,4vw,68px)/1.08 var(--display);margin:8px 0}.career-role{font-size:15px;color:#d1d6d4}.career-track ul{grid-column:2;grid-row:1/span 3;align-self:center;color:var(--muted);padding-left:18px;margin:0;font-size:15px}.career-track ul li+li{margin-top:4px}
 #faq details[open]>summary{color:var(--signal)}
+/* Keep expanding content from moving the viewport and its landed emblem. */
+#faq,.archive-console{overflow-anchor:none}
 @media(max-width:690px){.career-track>li{display:block}.career-track ul{margin-top:14px}.career-track{padding-left:20px}.career-track>li:before{left:-25px}}
 
 .archive-console{position:relative;z-index:2;margin-top:32px;display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:clamp(14px,3vw,48px)}

@@ -3,7 +3,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sequence = stage.closest('.wing-sequence');
 const hero = stage.closest('.hero');
 const fullStage = matchMedia('(min-width: 801px) and (min-height: 610px)');
-const stops = ['work','about','services','experience','faq','contact']
+const stops = ['work','about','services','experience','faq','workbench','contact']
   .map(id => ({id, heading: document.querySelector('#'+id+' h2')}));
 const carrier = document.createElement('div');
 carrier.className = 'wing-flight';
@@ -23,6 +23,10 @@ let measureFrame = 0;
 let measuredY = NaN;
 let layoutDirty = true;
 let route = [];
+let heldLanding = null;
+let heldScrollY = 0;
+// Keep variation stable across ResizeObserver updates: layout must not reroll flights.
+const routeVariation = stops.map(() => (Math.random() - .5) * .12);
 let stageBox;
 let resizeSurface = () => {};
 const flightPosition = {x:0,y:0,size:0};
@@ -190,7 +194,7 @@ function measureRoute(launch, y) {
     const from=route[i-1], to=route[i];
     to.curve=[
       [from.x,from.docY-from.end],
-      ...tracks[i-1].map(([x,y])=>[x*width,y*height]),
+      ...tracks[(i-1) % tracks.length].map(([x,y])=>[clamp(x+routeVariation[i-1])*width,y*height]),
       [to.x,to.docY-to.start]
     ];
   }
@@ -240,8 +244,10 @@ function placeWing(y,launch) {
   }
   let index=1;
   while(index<route.length-1 && y>route[index].end)index++;
+  const heldIndex = heldLanding ? route.findIndex(stop => stop.id === heldLanding) : -1;
+  if (heldIndex > 0) index = heldIndex;
   const from=route[index-1], to=route[index];
-  const landed = y>=to.start;
+  const landed = heldIndex > 0 || y>=to.start;
   const t=clamp((y-from.end)/Math.max(1,to.start-from.end));
   const eased=ramp(0,1,t);
   const [cx,cy]=curveSample(to.curve,eased);
@@ -273,6 +279,7 @@ function measureScroll(redraw=true) {
   if(measureFrame)cancelAnimationFrame(measureFrame);
   measureFrame=0;
   const y=scrollY;
+  if (heldLanding && Math.abs(y-heldScrollY)>80) heldLanding=null;
   if(Number.isFinite(measuredY) && y!==measuredY)lastScrollTime=performance.now();
   measuredY=y;
   const rect=sequence.getBoundingClientRect();
@@ -299,6 +306,28 @@ function queueMeasure() {
   if(!measureFrame)measureFrame=requestAnimationFrame(measureScroll);
 }
 function invalidateRoute() {layoutDirty=true;queueMeasure();}
+// Accordion/tab changes are layout changes, not an instruction to take off.
+// Capture before the target's click handler changes the document height.
+document.addEventListener('click', event => {
+  const control = event.target.closest?.('#faq summary, .file-list button');
+  if (!control) return;
+  const section = control.closest('.section');
+  if (section?.id === carrier.dataset.stop) { heldLanding = section.id; heldScrollY = scrollY; }
+}, true);
+function releaseLanding() {
+  if (!heldLanding) return;
+  heldLanding = null;
+  queueMeasure();
+}
+window.addEventListener('wheel', releaseLanding, {passive:true});
+window.addEventListener('touchmove', releaseLanding, {passive:true});
+document.addEventListener('keydown', event => {
+  if (['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key) &&
+      !event.target.closest?.('input,textarea,select,button,summary,[contenteditable]')) releaseLanding();
+});
+document.addEventListener('pointerdown', event => {
+  if (event.target.closest?.('[role="scrollbar"],a[href]')) releaseLanding();
+});
 document.addEventListener('scroll',measureScroll,{passive:true});
 window.addEventListener('resize',invalidateRoute,{passive:true});
 window.visualViewport?.addEventListener('scroll',queueMeasure,{passive:true});
