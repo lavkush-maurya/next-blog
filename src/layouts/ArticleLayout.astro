@@ -7,13 +7,16 @@ import '../styles/content.css';
 interface Props { entry: ContentEntry; headings: MarkdownHeading[]; previous?: ContentEntry; next?: ContentEntry }
 const { entry, headings, previous, next } = Astro.props;
 const toc = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4);
+const published = new Date(entry.data.date).toISOString();
+const modifiedDate = entry.data.lastmod ? new Date(entry.data.lastmod) : undefined;
+const modified = modifiedDate && Number.isFinite(modifiedDate.getTime()) && modifiedDate.getTime() > Date.parse(published) ? modifiedDate.toISOString() : undefined;
 ---
-<BaseLayout title={entry.data.title} description={entry.data.summary} image={entry.data.images[0]}>
+<BaseLayout title={entry.data.title} description={entry.data.summary || `${entry.data.title}: a practical development note by Lavkush Maurya.`} image={entry.data.images[0]} article={{ published, modified, section: entry.collection === 'blog' ? 'Journal' : 'Code snippets', tags: entry.data.tags }}>
   <article class="content-article" data-article data-code-annotations={JSON.stringify(codeAnnotations(entry.body))}>
     <header class="article-header">
       <a href={`/${entry.collection}`}>← All {entry.collection === 'blog' ? 'posts' : 'snippets'}</a>
       <h1>{entry.data.title}</h1>
-      <p class="article-meta"><time datetime={entry.data.date}>{formatDate(entry.data.date)}</time> · {readingMinutes(entry)} min read · Lavkush Maurya</p>
+      <p class="article-meta"><time datetime={published}>{formatDate(published)}</time> · {readingMinutes(entry)} min read · <a href="/about" rel="author">Lavkush Maurya</a>{modified && <> · Updated <time datetime={modified}>{formatDate(modified)}</time></>}</p>
       <ViewCounter slug={entry.id} />
       <div class="content-tags">{entry.data.tags.map(tag => <a href={`/tags/${tagSlug(tag)}`}>#{tag}</a>)}</div>
     </header>
@@ -96,7 +99,7 @@ const toc = headings.filter(heading => heading.depth >= 2 && heading.depth <= 4)
         button.append(img);
         button.addEventListener('click', () => {
           const enlarged = dialog.querySelector('img')!;
-          enlarged.src = img.currentSrc || img.src;
+          enlarged.src = img.dataset.originalSrc || img.currentSrc || img.src;
           enlarged.alt = img.alt;
           dialog.showModal();
         });

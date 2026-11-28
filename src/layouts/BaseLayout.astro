@@ -4,29 +4,27 @@ import { spotifyEnabled } from '../config/features';
 import PageScrollbar from '../components/PageScrollbar.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
+import Seo from '../components/Seo.astro';
 import '../styles/site.css';
-interface Props { title: string; description?: string; image?: string; }
-const { title, description = 'Writing, code snippets and selected work by Lavkush Maurya, full stack developer in Bengaluru.', image = '/assets/lavkush-maurya-portfolio.jpg' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+interface Props { title: string; description?: string; image?: string; noindex?: boolean; article?: { published: string; modified?: string; section: string; tags: string[] }; }
+const pageDescriptions: Record<string, string> = {
+  '/about': 'Meet Lavkush Maurya, a freelance full stack developer in Bengaluru building websites, interactive interfaces, integrations, and AI tools.',
+  '/resume': 'Explore Lavkush Maurya’s development experience, technical skills, and selected work. View the resume or print a PDF copy.',
+  '/projects': 'Explore websites and applications built by Lavkush Maurya, with project details, technology stacks, and links to live work.',
+};
+const { title, description = pageDescriptions[Astro.url.pathname.replace(/\/$/, '')] || `${title} by Lavkush Maurya. Explore practical web development notes, code snippets, and full stack work from Bengaluru, India.`, image, noindex, article } = Astro.props;
 ---
 <!doctype html>
 <html lang="en-IN">
   <head>
+    <meta charset="utf-8" />
     <link rel="preload" href="/assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/assets/fonts/DMSans-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <meta charset="utf-8" />
+    <link rel="stylesheet" href="/assets/nav-bat.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} | Lavkush Maurya</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <Seo title={`${title} | Lavkush Maurya`} description={description} image={image} noindex={noindex} article={article} />
     <link rel="icon" href="/assets/wing16.svg" />
     <link rel="alternate" type="application/rss+xml" title="Lavkush's blog" href="/rss.xml" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL(image, Astro.site)} />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#101212" />
     <link rel="stylesheet" href="/assets/fonts/fonts.css" />
     <link rel="stylesheet" href="/assets/night.css" />

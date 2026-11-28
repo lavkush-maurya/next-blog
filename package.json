@@ -10,7 +10,9 @@
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "start": "astro dev --host 127.0.0.1 --port 4321",
     "check": "astro check",
-    "check:routes": "node scripts/check-routes.mjs"
+    "check:routes": "node scripts/check-routes.mjs",
+    "check:seo": "node scripts/check-seo.mjs",
+    "check:views": "node scripts/check-views.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",

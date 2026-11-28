@@ -3,7 +3,7 @@ interface Props { slug?: string; class?: string; className?: string; increment?:
 const { slug, class: className, className: legacyClass, increment = true } = Astro.props;
 ---
 <view-counter data-slug={slug} data-increment={increment ? 'true' : 'false'} class:list={[className, legacyClass]}>
-  <span aria-live="polite">Views unavailable</span>
+  <span aria-live="polite">Loading views…</span>
 </view-counter>
 <script>
   class ViewCounter extends HTMLElement {
@@ -16,15 +16,21 @@ const { slug, class: className, className: legacyClass, increment = true } = Ast
     async load() {
       const slug = this.dataset.slug;
       const endpoint = slug ? `/api/views/${encodeURIComponent(slug)}` : '/api/views';
+      const sessionKey = `view-counted:${slug}`;
+      let increment = !!slug && this.dataset.increment === 'true';
+      // Count once per article per tab session, not again on every reload.
+      // Storage restrictions must not prevent the counter from displaying.
+      try { if (sessionStorage.getItem(sessionKey)) increment = false; } catch {}
       try {
         // A POST returns the committed count; never retry an uncertain write.
         const response = await fetch(endpoint, {
-          method: slug && this.dataset.increment === 'true' ? 'POST' : 'GET',
+          method: increment ? 'POST' : 'GET',
           cache: 'no-store', signal: AbortSignal.timeout(15000),
         });
         if (!response.ok) throw new Error('Unavailable');
         const data = await response.json();
         if (!/^[0-9]+$/.test(String(data.total))) throw new Error('Invalid count');
+        if (increment) { try { sessionStorage.setItem(sessionKey, '1'); } catch {} }
         const text = `${BigInt(data.total).toLocaleString()} views`;
         const label = this.querySelector('span');
         if (label) label.textContent = text;

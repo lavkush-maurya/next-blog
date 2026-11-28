@@ -21,8 +21,12 @@ for (const file of htmlFiles) {
   const canonical = html.match(/<link[^>]*rel="canonical"[^>]*href="([^"]+)"/)?.[1];
   assert(canonical?.startsWith('https://www.lavkushmaurya.in/'), `Wrong canonical on ${route}`);
   assert(!html.includes('astro-error-overlay'), `Error page generated: ${route}`);
-  for (const match of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {
-    const url = new URL(match[1].replaceAll('&amp;', '&'), `https://www.lavkushmaurya.in${route}`);
+  const targets = [...html.matchAll(/(?:href|src)="([^"#]+)"/g)].map(match => match[1]);
+  for (const [, srcset] of html.matchAll(/srcset="([^"]+)"/g)) {
+    targets.push(...srcset.split(',').map(candidate => candidate.trim().split(/\s+/)[0]));
+  }
+  for (const targetUrl of targets) {
+    const url = new URL(targetUrl.replaceAll('&amp;', '&'), `https://www.lavkushmaurya.in${route}`);
     if (url.origin !== 'https://www.lavkushmaurya.in' || url.pathname.startsWith('/api/')) continue;
     const target = decodeURIComponent(url.pathname).replace(/\/$/, '') || '/';
     if (!routes.has(target) && !assets.has(decodeURIComponent(url.pathname))) missing.add(`${route} -> ${url.pathname}`);

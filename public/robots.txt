@@ -1,4 +1,10 @@
+# Public pages are open to search engines and AI discovery crawlers, including
+# Googlebot, Bingbot, OAI-SearchBot, Claude-SearchBot, and PerplexityBot.
+# A single wildcard group keeps the same exclusions for every crawler.
 User-agent: *
 Allow: /
+Disallow: /api/
+
+# robots.txt is crawl guidance, not access control. Do not put secrets in public/.
 
 Sitemap: https://www.lavkushmaurya.in/sitemap-index.xml

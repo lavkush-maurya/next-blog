@@ -25,7 +25,7 @@ function legacyCodeLanguages() {
 export default defineConfig({
   site: 'https://www.lavkushmaurya.in',
   adapter: vercel(),
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: url => !/^\/(?:404(?:\.html)?|todo|blog\/page\/1)\/?$/.test(new URL(url).pathname) })],
   markdown: { processor: unified({ remarkPlugins: [remarkGfm, legacyCodeLanguages] }), shikiConfig: { theme: 'github-dark' } },
   vite: {
     plugins: [{

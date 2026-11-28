@@ -1,0 +1,22 @@
+---
+import { wingSections, hubShape } from '../../public/assets/js/bat-model.js';
+interface Props { variant?: 'brand' | 'menu' }
+const { variant = 'brand' } = Astro.props;
+const shades = ['#c8d2dc', '#9ba7b0', '#e5e8eb', '#a0a9af'];
+const panels = [...wingSections, { loop: hubShape, crest: [0, -.07, .56] }];
+---
+<nav-bat data-variant={variant} aria-hidden="true">
+  <!-- The same plate coordinates keep the no-WebGL / loading artwork consistent. -->
+  <svg class="nav-bat-fallback" viewBox="-5.3 -2.5 10.6 5" focusable="false">
+    <g transform="scale(1,-1)">
+      {panels.map(({ loop, crest }, panelIndex) => (panelIndex < 3 ? [-1, 1] : [1]).map(side =>
+        <g transform={`scale(${side},1)`}>
+          {loop.map(([x, y], index) => <polygon fill={shades[index % shades.length]}
+            points={`${x},${y} ${crest[0]},${crest[1]} ${loop[(index + 1) % loop.length].join(',')}`} />)}
+        </g>
+      ))}
+      <path fill="#14212a" d="M.07 .20 .33 .34 .30 .16 .12 .12Z M-.07 .20-.33 .34-.30 .16-.12 .12Z" />
+      <path fill="#e7f7ff" d="M.105 .207 .295 .297 .268 .181 .133 .153Z M-.105 .207-.295 .297-.268 .181-.133 .153Z" />
+    </g>
+  </svg>
+</nav-bat>

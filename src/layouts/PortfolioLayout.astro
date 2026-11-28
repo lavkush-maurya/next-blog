@@ -5,6 +5,7 @@ import PageScrollbar from '../components/PageScrollbar.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import JournalSection from '../components/JournalSection.astro';
+import Seo from '../components/Seo.astro';
 interface Props { html: string; home?: boolean; }
 const { html, home = false } = Astro.props;
 const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] || 'Lavkush Maurya';
@@ -12,7 +13,6 @@ const description = html.match(/name="description" content="([^"]*)"/)?.[1] || '
 const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => match[1]);
 let body = html.match(/<body[^>]*>([\s\S]*?)<\/body>/)?.[1] || '';
 body = body.replace(/(?:\.\.\/)*assets\//g, '/assets/');
-const canonical = new URL(Astro.url.pathname, Astro.site);
 let main = (body.match(/<main[^>]*>([\s\S]*?)<\/main>/)?.[1] || '').replace(/<footer[\s\S]*?<\/footer>/, '');
 main = main.replace('class="wing-sequence"', 'class="wing-sequence enhanced"');
 // Audio is loaded by the shared header on every page.
@@ -20,18 +20,16 @@ const scripts = [...body.matchAll(/<script[\s\S]*?<\/script>/g)].map(match => ma
 ---
 <!doctype html>
 <html lang="en-IN"><head>
+  <meta charset="utf-8" />
   <link rel="preload" href="/assets/fonts/BarlowCondensed-Bold.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="preload" href="/assets/fonts/DMSans-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title}</title><meta name="description" content={description} />
-  <link rel="canonical" href={canonical} /><meta name="theme-color" content="#101212" />
-  <meta property="og:type" content="website" /><meta property="og:title" content={title} />
-  <meta property="og:description" content={description} /><meta property="og:url" content={canonical} />
-  <meta property="og:image" content="https://www.lavkushmaurya.in/assets/lavkush-maurya-portfolio.jpg" />
-  <meta name="twitter:card" content="summary_large_image" /><link rel="icon" href="/assets/wing16.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <Seo title={title} description={description} identity={false} />
+  <meta name="theme-color" content="#101212" /><link rel="icon" href="/assets/wing16.svg" />
   <link rel="alternate" type="application/rss+xml" title="Lavkush's blog" href="/rss.xml" />
   <link rel="stylesheet" href="/assets/fonts/fonts.css" /><link rel="stylesheet" href="/assets/night.css" />
   {home ? <><link rel="stylesheet" href="/assets/gallery.css" /><link rel="stylesheet" href="/assets/wing-scroll.css" /><link rel="stylesheet" href="/assets/controls17.css" /><link rel="preload" as="image" media="(max-width:760px)" href="/assets/gotham-mobile.webp" /><link rel="preload" as="image" media="(min-width:760.01px)" href="/assets/gotham.webp" /></> : <link rel="stylesheet" href="/assets/service.css" />}
+  <link rel="stylesheet" href="/assets/nav-bat.css" />
   {schemas.map(schema => <script is:inline type="application/ld+json" set:html={schema} />)}
 </head><body id="top" class:list={{ 'portfolio-home': home }}>
   {spotifyEnabled && <SpotifyNowPlaying />}
