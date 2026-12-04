@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { getTags } from '../lib/content';
 const posts = await getCollection('blog', ({data}) => !data.draft);
 const snippets = await getCollection('snippets', ({data}) => !data.draft);
+const tags = getTags([...posts, ...snippets]);
 ---
-<BaseLayout title="Site map"><h1>Site map</h1><nav><ul>{['blog','snippets','projects','about','resume','contact','tags','todo'].map(page => <li><a href={`/${page}`}>{page}</a></li>)}</ul></nav><h2>Blog</h2><ul>{posts.map(post => <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>)}</ul><h2>Snippets</h2><ul>{snippets.map(post => <li><a href={`/snippets/${post.id}`}>{post.data.title}</a></li>)}</ul><h2>Services</h2><ul><li><a href="/services/webflow-development/">Webflow development</a></li><li><a href="/services/full-stack-development/">Full stack development</a></li></ul></BaseLayout>
+<BaseLayout title="Site map"><h1>Site map</h1><p>Browse every published article, code snippet, and topic. <a href="/sitemap-index.xml">XML sitemap</a></p><nav><ul>{['blog','snippets','projects','about','resume','contact','tags'].map(page => <li><a href={`/${page}`}>{page}</a></li>)}</ul></nav><h2>Blog</h2><ul>{posts.map(post => <li><a href={`/blog/${post.id}`}>{post.data.title}</a></li>)}</ul><h2>Snippets</h2><ul>{snippets.map(post => <li><a href={`/snippets/${post.id}`}>{post.data.title}</a></li>)}</ul><h2>Topics</h2><ul>{tags.map(tag => <li><a href={`/tags/${tag.slug}/`}>{tag.name}</a></li>)}</ul><h2>Services</h2><ul><li><a href="/services/webflow-development/">Webflow development</a></li><li><a href="/services/full-stack-development/">Full stack development</a></li></ul></BaseLayout>
