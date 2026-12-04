@@ -1,0 +1,76 @@
+---
+title: "A Seamless CSS Marquee for Webflow"
+heading: "A Seamless CSS Marquee for Webflow"
+date: '2026-01-19'
+lastmod: '2026-12-04'
+type: 'CSS'
+draft: false
+summary: "Create a looping text marquee with two matching tracks, a pause control, and a static reduced-motion layout."
+tags: ["webflow","css","animation","marquee"]
+authors: ['default']
+---
+
+## Add the markup
+
+Paste this into a Webflow Code Embed. Replace the three labels in **both** groups with identical content. Keep the duplicate group hidden from assistive technology and do not put focusable links inside it.
+
+```html
+<div class="wf-marquee" aria-label="Services">
+  <input id="services-marquee-pause" type="checkbox" />
+  <label for="services-marquee-pause">Pause animation</label>
+  <div class="wf-marquee-window">
+    <div class="wf-marquee-track">
+      <div class="wf-marquee-group">
+        <span>Webflow development</span>
+        <span>Creative coding</span>
+        <span>Performance tuning</span>
+      </div>
+      <div class="wf-marquee-group" aria-hidden="true">
+        <span>Webflow development</span>
+        <span>Creative coding</span>
+        <span>Performance tuning</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.wf-marquee { --gap: 3rem; --duration: 24s; }
+.wf-marquee label { cursor: pointer; }
+.wf-marquee-window { overflow: hidden; margin-top: 1rem; }
+.wf-marquee-track { display: flex; }
+.wf-marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100%;
+  gap: var(--gap);
+  padding-right: var(--gap);
+  box-sizing: border-box;
+  animation: wf-marquee-slide var(--duration) linear infinite;
+}
+.wf-marquee-group span { white-space: nowrap; }
+.wf-marquee input:checked ~ .wf-marquee-window .wf-marquee-group,
+.wf-marquee-window:hover .wf-marquee-group {
+  animation-play-state: paused;
+}
+@keyframes wf-marquee-slide {
+  to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-marquee-group { animation: none; flex-wrap: wrap; padding: 0; min-width: 0; }
+  .wf-marquee-group span { white-space: normal; }
+  .wf-marquee-group[aria-hidden] { display: none; }
+  .wf-marquee input, .wf-marquee label { display: none; }
+}
+</style>
+```
+
+## Adjust it
+
+Change --duration for speed and --gap for spacing. Each group moves by its own full width; matching content and padding make the handoff seamless. The track itself has no gap.
+
+Give the checkbox and label a unique matching ID for each marquee on a page. The visible checkbox provides a persistent keyboard-accessible pause control, not just hover-to-pause.
+
+No JavaScript or animation library is required. For a vertical reveal instead, see [GSAP scroll reveals](/snippets/webflow-gsap-scroll-reveal).

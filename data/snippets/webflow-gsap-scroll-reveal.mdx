@@ -1,0 +1,71 @@
+---
+title: "GSAP Scroll Reveals for Webflow Sections"
+heading: "GSAP Scroll Reveals for Webflow Sections"
+date: '2026-03-12'
+lastmod: '2026-12-04'
+type: 'GSAP'
+draft: false
+summary: "Reveal sections as they enter the viewport using data attributes, ScrollTrigger, and a reduced-motion fallback."
+tags: ["webflow","gsap","scrolltrigger","animation"]
+authors: ['default']
+---
+
+## Webflow setup
+
+Add the custom attributes below in the Designer. Place the script before the closing body tag in page custom code, then test the published page. Load GSAP and ScrollTrigger only once; omit these library tags if your project already supplies them.
+
+Do not target the same transform or opacity with Webflow interactions and this script at the same time.
+
+## Mark the elements
+
+Add data-reveal to each element you want to animate. Keep all content visible in the Designer; do not add an opacity-zero class.
+
+```html
+<section data-reveal>
+  <h2>Built for real people.</h2>
+  <p>A section that reveals once as it enters the viewport.</p>
+</section>
+```
+
+## Paste before the closing body tag
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+window.Webflow = window.Webflow || [];
+window.Webflow.push(() => {
+  if (!window.gsap || !window.ScrollTrigger) return;
+  window.cleanupSectionReveals?.();
+  gsap.registerPlugin(ScrollTrigger);
+  const media = gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    gsap.utils.toArray('[data-reveal]').forEach(element => {
+      gsap.from(element, {
+        y: 32,
+        opacity: 0,
+        duration: 0.65,
+        ease: 'power2.out',
+        scrollTrigger: {
+          trigger: element,
+          start: 'top 90%',
+          once: true
+        }
+      });
+    });
+  });
+  document.fonts.ready.then(() => ScrollTrigger.refresh());
+  window.cleanupSectionReveals = () => media.revert();
+});
+</script>
+```
+
+## Keep it predictable
+
+Animate a wrapper that does not already have transforms. Use this for below-the-fold sections, not a hero whose immediate visibility is important.
+
+Reduced-motion visitors keep static content. If a client-side router replaces the page, call cleanupSectionReveals before removing the old DOM and initialize again after mounting the new content.
+
+ScrollTrigger measures positions; refresh it after layout-changing CMS updates or late image loading. Set image dimensions to minimize those changes.
+
+API behavior: [GSAP matchMedia](https://gsap.com/docs/v3/GSAP/gsap.matchMedia/) and [ScrollTrigger](https://gsap.com/docs/v3/Plugins/ScrollTrigger/).

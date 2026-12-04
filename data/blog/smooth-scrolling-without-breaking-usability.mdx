@@ -1,0 +1,54 @@
+---
+title: "Smooth Scrolling Should Not Make Your Website Harder to Use"
+date: '2026-09-30'
+lastmod: '2026-12-04'
+tags: ["lenis","accessibility","animation","javascript"]
+draft: false
+summary: "Evaluate smooth scrolling through keyboard navigation, nested containers, reduced motion, and lifecycle cleanup."
+images: ['/static/images/journal/smooth-scrolling-without-breaking-usability.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/smooth-scrolling-without-breaking-usability.webp" alt="SMOOTH, NOT STUBBORN — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+Smooth scrolling is a presentation choice, not a requirement for a polished website. It earns its place only if people can still move through the page predictably.
+
+Before adding a library, test the native page. If scrolling already feels responsive, identify the specific visual behavior you are trying to improve. Do not add a second scrolling system simply because a reference site uses one.
+
+## Keep one owner of scroll timing
+
+A smooth-scroll library needs a frame loop. If you connect it to GSAP's ticker, do not also enable its automatic loop or create another requestAnimationFrame chain.
+
+The [Lenis documentation](https://github.com/darkroomengineering/lenis) describes its automatic frame loop and a GSAP integration. Choose one configuration and document it near initialization.
+
+Duplicated ownership is a maintenance problem as much as a performance problem: someone adding a new animation should be able to discover what already controls the page.
+
+## Test journeys, not just a long swipe
+
+Try Tab and Shift+Tab, Page Down, Home, End, and an in-page link. Confirm that focused controls remain visible and that the address bar's anchor still represents the expected destination.
+
+Open a modal with its own scrollable content. Scrolling inside it should not unexpectedly move the page behind it. Close it and confirm that the page is usable again.
+
+Also test the browser's back button. A pleasant transition is not a substitute for restoring a useful location.
+
+## Make reduced motion a complete experience
+
+Do not instantiate decorative smooth scrolling when the visitor prefers reduced motion. If the preference changes while the page is open, destroy the existing instance and return to native behavior.
+
+That static version should retain every feature. Removing smoothing should not remove a navigation link, reading indicator, or access to content.
+
+For a starting implementation, see the [Lenis setup with cleanup](/snippets/webflow-lenis-smooth-scroll).
+
+## Handle changes in page height
+
+Images, accordions, and embedded tools can change the document after initialization. Test opening an FAQ near a scroll-driven effect. If a decorative object keeps bobbing between positions, inspect when you measure targets and when you refresh those measurements.
+
+Avoid continuously recalculating destinations from an element whose animation changes the same measurement. Separate the stable layout anchor from the moving artwork.
+
+## Know when to remove it
+
+If a library creates persistent conflicts with keyboard behavior, nested containers, or third-party widgets, native scrolling is a valid final design—not a failure.
+
+Measure and observe a realistic session on a lower-powered device. Ask whether smoothing made reading easier or merely made a screen recording look different.
+
+The standard is simple: the visitor should control the page. Motion should follow that intent, not negotiate with it.

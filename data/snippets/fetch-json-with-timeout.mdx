@@ -1,0 +1,63 @@
+---
+title: "Fetch JSON with a Timeout and HTTP Error Handling"
+heading: "Fetch JSON with a Timeout and HTTP Error Handling"
+date: '2026-09-23'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Abort a slow JSON request, reject unsuccessful HTTP responses, and clean up the timeout after completion."
+tags: ["javascript","fetch","async"]
+authors: ['default']
+---
+
+## When to use it
+
+A request should not keep a loading indicator active indefinitely. This helper sets a timeout for both receiving the response and consuming its JSON body.
+
+## Copy the code
+
+```js
+async function fetchJson(url, timeoutMs = 8000) {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 ||
+      timeoutMs > 2147483647) {
+    throw new RangeError('Timeout must be positive and within the timer range');
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+```
+
+## Example
+
+```js
+try {
+  const data = await fetchJson('/api/projects', 5000);
+  console.log(data);
+} catch (error) {
+  if (error instanceof Error && error.name === 'AbortError') {
+    console.error('The request timed out.');
+  } else {
+    console.error('Could not load JSON:', error);
+  }
+}
+```
+
+## Why await inside the try block?
+
+Awaiting response.json keeps the timer active while the response body is read. Returning the promise without awaiting it would run finally too early and stop timing that stage.
+
+Fetch does not reject simply because the server returned a 404 or 500; the explicit response.ok check handles that. Empty responses such as 204 are not JSON and will reject here. This is intentionally a GET-only helper: it does not add retries, external cancellation, or runtime validation of the returned data.
+
+Related: [Parse JSON with an explicit result](/snippets/parse-json-with-result).

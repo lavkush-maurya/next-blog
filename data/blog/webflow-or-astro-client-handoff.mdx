@@ -1,0 +1,56 @@
+---
+title: "Webflow or Astro? Make the Decision Around the Client Handoff"
+date: '2026-11-18'
+lastmod: '2026-12-04'
+tags: ["webflow","astro","workflow","freelancing"]
+draft: false
+summary: "A practical decision framework for visual editing, content ownership, custom behavior, maintenance, and client independence."
+images: ['/static/images/journal/webflow-or-astro-client-handoff.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/webflow-or-astro-client-handoff.webp" alt="CHOOSE THE WORKFLOW — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+Framework comparisons often begin with rendering and end with screenshots. Client projects need another question: what will happen six weeks after handoff, when someone wants to change the site?
+
+Webflow and Astro can both produce content-focused websites. They place different responsibilities on the people who build and maintain them. Treat that as the beginning of the decision, not a footnote.
+
+## Run a handoff rehearsal
+
+Before choosing the platform, ask the future editor to describe three routine changes. For example: publish a case study, replace a team member, and update a call to action.
+
+Then write down how each task will happen. Does it require a deployment? Can it be previewed? Who approves it? Who fixes a failed publish?
+
+A short rehearsal often reveals more than a long feature checklist.
+
+## Compare responsibilities, not slogans
+
+| Project need | A useful question |
+| --- | --- |
+| Visual page changes | Will the editor need to rearrange layouts independently? |
+| Structured writing | Are fields and templates enough, or is custom MDX required? |
+| Custom interactions | Who will maintain the animation code and test regressions? |
+| Integrations | Where do credentials, failures, and monitoring live? |
+| Ownership | Who owns hosting, accounts, source, and renewal decisions? |
+
+These questions do not award a universal winner. They identify which costs belong in the proposal.
+
+## When I would lean toward Webflow
+
+I would consider Webflow when visual authoring and a managed publishing workflow are central to the handoff. It is especially relevant when the client expects to work directly with the page design rather than request every adjustment through a repository.
+
+I would still audit custom scripts and interaction ownership. A visual builder does not make external dependencies or inaccessible motion disappear. The [Webflow motion adoption guide](/blog/webflow-gsap-interactions-adoption-plan) describes a staged approach.
+
+## When I would lean toward Astro
+
+I would consider Astro when a developer-owned codebase, reusable layouts, and content-oriented rendering fit the team. Its selective interactivity model is a useful architectural option, not a guarantee that every finished site will be fast. [Astro explains islands here](https://docs.astro.build/en/concepts/islands/).
+
+If nontechnical editors need to publish, plan their CMS or editing interface explicitly. Do not present a Git repository as a complete editorial experience unless they actually want that workflow.
+
+## Put maintenance in the estimate
+
+Include dependency updates, account access, backups or content exports, and a documented recovery path. A lower initial build cost can become a higher support cost if the editor cannot perform routine tasks.
+
+Avoid claims about current plan prices without checking the provider's live pricing and the exact features the project requires.
+
+For my own site, the [move to Astro](/blog/why-i-moved-my-portfolio-to-astro) fits the person maintaining it: me. For a client, the right answer starts with their team. The best stack is the one they can keep using after the launch excitement is over.

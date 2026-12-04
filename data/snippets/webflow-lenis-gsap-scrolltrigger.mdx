@@ -1,0 +1,69 @@
+---
+title: "Connect Lenis to GSAP ScrollTrigger with One Ticker"
+heading: "Connect Lenis to GSAP ScrollTrigger with One Ticker"
+date: '2026-10-28'
+lastmod: '2026-12-04'
+type: 'GSAP'
+draft: false
+summary: "Synchronize Lenis and ScrollTrigger using one GSAP ticker and remove listeners cleanly when the integration is torn down."
+tags: ["webflow","lenis","gsap","scrolltrigger"]
+authors: ['default']
+---
+
+## Before you paste
+
+This replaces the [standalone Lenis setup](/snippets/webflow-lenis-smooth-scroll); do not run both. Use it when your Webflow page already has scroll-driven GSAP animation.
+
+Add the matching Lenis CSS in the page head:
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
+```
+
+## Paste before the closing body tag
+
+Load each library only once. If Webflow or your existing code already provides GSAP and ScrollTrigger, omit those two library tags.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<script>
+window.Webflow = window.Webflow || [];
+window.Webflow.push(() => {
+  if (!window.gsap || !window.ScrollTrigger || !window.Lenis) return;
+  window.cleanupLenisGsap?.();
+  gsap.registerPlugin(ScrollTrigger);
+  const media = gsap.matchMedia();
+  media.add('(prefers-reduced-motion: no-preference)', () => {
+    const lenis = new Lenis({ autoRaf: false });
+    const tick = seconds => lenis.raf(seconds * 1000);
+    const update = () => ScrollTrigger.update();
+    lenis.on('scroll', update);
+    gsap.ticker.add(tick);
+    ScrollTrigger.refresh();
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.off('scroll', update);
+      lenis.destroy();
+    };
+  });
+  window.cleanupLenisGsap = () => media.revert();
+});
+</script>
+```
+
+## Why only one ticker?
+
+GSAP passes seconds; Lenis expects milliseconds. The conversion keeps their clocks aligned. autoRaf stays false because GSAP drives every Lenis frame.
+
+The official integration also suggests gsap.ticker.lagSmoothing(0). That changes the global ticker behavior for all GSAP animations. This copy-paste version leaves that global setting untouched; evaluate it separately if your project needs the official timing behavior.
+
+## Pair it with animations
+
+Add your [ScrollTrigger reveal setup](/snippets/webflow-gsap-scroll-reveal) separately. This integration manages scrolling only, not individual animation triggers. Clean up each animation module as well as cleanupLenisGsap when replacing page content.
+
+For nested scroll containers, add data-lenis-prevent to the scrollable element. Never add a second requestAnimationFrame loop for this instance.
+
+Reference: [official Lenis GSAP integration](https://github.com/darkroomengineering/lenis#gsap-scrolltrigger).

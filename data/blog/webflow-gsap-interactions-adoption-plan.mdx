@@ -1,0 +1,51 @@
+---
+title: "Webflow and GSAP: Upgrade Your Motion Without Rebuilding Everything"
+date: '2025-10-21'
+lastmod: '2026-12-04'
+tags: ["webflow","gsap","animation"]
+draft: false
+summary: "A staged plan for adopting GSAP-powered interactions while keeping existing navigation, accessibility, and published behavior intact."
+images: ['/static/images/journal/webflow-gsap-interactions-adoption-plan.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/webflow-gsap-interactions-adoption-plan.webp" alt="MOTION WITH A PURPOSE — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+A new animation system makes it tempting to rebuild every interaction at once. That is usually the moment to slow down. The useful question is not how many effects you can recreate; it is which behaviors are difficult to maintain today.
+
+Webflow announced additional control for its GSAP-powered interactions on September 30, 2025. That is a useful starting point for an adoption review, not a reason to replace a working site overnight. [Read the announcement](https://webflow.com/updates/more-control-over-interactions-with-gsap).
+
+## Inventory behavior before effects
+
+List the parts of the page that move. Separate essential behavior from decoration:
+
+- A menu must open, close, and return focus correctly.
+- A tab must reveal the selected content.
+- A card can lift slightly on hover without carrying essential information.
+- A heading reveal is optional; the heading is not.
+
+This distinction gives you a migration order. Start with a small decorative interaction whose failure cannot block a visitor. Leave complex navigation until you have a repeatable testing process.
+
+## Give each property one owner
+
+A common source of confusing movement is two systems changing the same transform. A Webflow interaction may move a card while custom JavaScript also rotates it. Each system looks reasonable in isolation, but the combined result is hard to predict.
+
+Use separate wrappers when different effects genuinely need different responsibilities. For example, an outer wrapper can handle entrance movement while an inner artwork element handles a hover tilt. Better still, remove an effect if it is not doing useful work.
+
+Write down the owner of opacity, transform, and scroll position before adding another library.
+
+## Test a small, representative section
+
+Choose a section with real text and images, not placeholder content. Test the published page at a narrow width, with keyboard navigation, and with reduced motion enabled. Open the menu while the effect is running. Resize after the page has loaded.
+
+Watch for content that remains invisible if a script fails. An entrance effect should be progressive enhancement, not a prerequisite for reading.
+
+Keep a baseline recording so you can distinguish an intentional design change from a regression.
+
+## Make handoff part of the implementation
+
+An animation that only its author can understand is expensive to maintain. Name triggers clearly, document the target elements, and explain which classes or attributes must remain in place.
+
+Before shipping, answer three questions: who owns this interaction, how does it behave without motion, and how is it removed safely?
+
+For a small custom-code starting point, use the [GSAP reveal snippet](/snippets/webflow-gsap-scroll-reveal). Adopt one interaction, validate it, then expand. The quality of the transition matters more than the number of effects.

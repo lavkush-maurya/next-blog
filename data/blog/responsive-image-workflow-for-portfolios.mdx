@@ -1,0 +1,63 @@
+---
+title: "A Practical Image Workflow for Sharp, Lightweight Portfolio Cards"
+date: '2026-08-19'
+lastmod: '2026-12-04'
+tags: ["images","performance","design"]
+draft: false
+summary: "Choose intentional crops, create appropriately sized files, and test artwork at the size visitors actually see."
+images: ['/static/images/journal/responsive-image-workflow-for-portfolios.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/responsive-image-workflow-for-portfolios.webp" alt="SHARP ART. SMALL FILES. — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+Portfolio images have two jobs: communicate the work and fit the context in which they appear. Uploading the largest export satisfies neither job by itself.
+
+A journal thumbnail, project card, and full-width case-study image may all show the same work, but they should not necessarily use the same crop or file.
+
+## Design the crop before choosing the format
+
+Begin at the smallest display size. If the image contains a screenshot with tiny interface labels, ask whether those labels are meant to be readable. If not, crop toward the part that explains the project.
+
+For editorial artwork, use a strong silhouette and restrained text. Avoid duplicating an entire article title inside a thumbnail when the title is already printed below it.
+
+Keep a consistent aspect ratio across cards so the listing remains orderly, but vary the composition enough to make topics distinguishable.
+
+## Create a small set of useful variants
+
+Export images around the widths your layout actually uses rather than generating dozens of arbitrary sizes. A small card and a full-width article may justify different variants.
+
+```html
+<img
+  src="/images/project-800.webp"
+  srcset="/images/project-400.webp 400w,
+          /images/project-800.webp 800w"
+  sizes="(max-width: 600px) calc(100vw - 44px), 400px"
+  width="800"
+  height="450"
+  alt="A reporting dashboard with a monthly sales chart"
+  loading="lazy"
+/>
+```
+
+This example assumes a maximum 400px card slot and those files actually exist. Adjust sizes to your real layout; an inaccurate declaration can cause the browser to choose the wrong resource.
+
+## Inspect the compressed result
+
+Compression quality is not a number you can copy from another project. Check gradients, text edges, and small contrast details after export. Compare at the intended viewing size as well as zoomed in.
+
+Keep the editable source separately from the web delivery file. Repeatedly recompressing an already compressed image makes revisions harder.
+
+Use modern image formats where appropriate, but do not assume a format conversion automatically makes an oversized image efficient.
+
+## Make layout and accessibility explicit
+
+Include dimensions so the browser can reserve space. The [layout-stability guide](https://web.dev/articles/optimize-cls) explains why missing image geometry can move surrounding content.
+
+Write alt text for the image's purpose. An informative project screenshot needs a description of what it demonstrates. A purely decorative thumbnail beside an identical linked title can use empty alternative text to avoid repeating the title.
+
+## Verify the delivery path
+
+Check the image URL in the built page, not only in your source file. Confirm that mobile cards are not downloading the largest original and that the main above-the-fold image is not delayed unnecessarily.
+
+A repeatable workflow—crop, resize, compress, inspect, verify—usually helps more than a last-minute hunt for one perfect image setting.

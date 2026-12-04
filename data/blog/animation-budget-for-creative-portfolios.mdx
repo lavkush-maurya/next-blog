@@ -1,0 +1,53 @@
+---
+title: "Give Your Portfolio an Animation Budget, Not Just More Effects"
+date: '2026-04-16'
+lastmod: '2026-12-04'
+tags: ["animation","performance","gsap","accessibility"]
+draft: false
+summary: "Plan motion around one focal point, clear lifecycle rules, and low-power devices instead of stacking effects everywhere."
+images: ['/static/images/journal/animation-budget-for-creative-portfolios.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/animation-budget-for-creative-portfolios.webp" alt="ONE FOCUS. LESS NOISE. — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+Creative portfolios often accumulate motion one feature at a time: a rotating logo, a hero scene, hover effects, smooth scrolling, a cursor trail, and a sticky character. Each addition may look good alone. Together, they compete for attention and processing time.
+
+An animation budget is a design agreement about what is allowed to move, when it should move, and what happens when it stops. It does not need to begin with a universal frame-rate target.
+
+## Choose a focal point for each view
+
+On the homepage, the hero artwork may deserve attention. In an article, the words should. A persistent animated badge should not compete with the paragraph a visitor is trying to read.
+
+List every moving element visible at once. Rank it as essential feedback, useful explanation, or decoration. If several decorative elements demand attention simultaneously, remove or pause some of them before optimizing their code.
+
+## Define the lifecycle
+
+Every effect needs an answer to four questions:
+
+1. What starts it?
+2. What stops it?
+3. What happens when its element leaves the viewport?
+4. What cleanup runs when the page is replaced?
+
+A requestAnimationFrame loop that continues after its canvas is hidden still consumes work. A scroll listener attached on every navigation can multiply behavior. Store cleanup functions close to initialization so the relationship stays obvious.
+
+For GSAP modules, matchMedia can scope responsive animation setup and revert the collected effects when conditions change. [GSAP documents that lifecycle here](https://gsap.com/docs/v3/GSAP/gsap.matchMedia/).
+
+## Design the static version first
+
+A reduced-motion experience should feel complete, not like a broken animation waiting to happen. Keep headings visible. Replace a traveling object with a stable visual marker. Do not make essential information depend on an entrance sequence.
+
+Also test input during an animation. A menu must remain operable, and a button should not move away from a pointer while someone is trying to click it.
+
+## Measure a real journey
+
+A short recording of an idle homepage misses important costs. Record opening navigation, scrolling through work, expanding an FAQ, and following an article link. Repeat on a lower-powered device or a representative throttled profile.
+
+Look for long tasks, excessive rendering, and effects that restart unexpectedly after content expands. An FAQ can change the position of every target below it; a decorative follower must not endlessly chase a moving measurement.
+
+## Spend complexity where it matters
+
+A memorable hero can justify more engineering than a tiny footer flourish. Prefer a small number of intentional effects with clear ownership over a large collection of unrelated scripts.
+
+If smooth scrolling is part of the design, use [one ticker for Lenis and GSAP](/snippets/webflow-lenis-gsap-scrolltrigger). If the effect does not improve feedback, meaning, or identity, the best optimization may be to leave it out.

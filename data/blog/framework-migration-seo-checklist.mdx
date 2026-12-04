@@ -1,0 +1,54 @@
+---
+title: "A Framework Migration SEO Checklist: URLs Before Launch Day"
+date: '2026-05-27'
+lastmod: '2026-12-04'
+tags: ["seo","migration","astro"]
+draft: false
+summary: "Preserve URL intent, validate canonical pages, and distinguish sitemap discovery from actual Google indexing during a site migration."
+images: ['/static/images/journal/framework-migration-seo-checklist.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/framework-migration-seo-checklist.webp" alt="KEEP THE RIGHT ROUTES — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+A successful migration is not just a new site that builds. It is a site where old links still lead to relevant content and search engines can understand which URLs are canonical.
+
+Start before switching deployment settings. Export or crawl the old route list, then compare it with the new build. A screenshot cannot reveal a missing article path.
+
+## Create an explicit route map
+
+Put each old URL beside its intended destination. Keep the same path when the content is still the same. When a path must change, map it to the closest equivalent—not automatically to the homepage.
+
+Include tags, pagination, feeds, and image URLs that may be linked externally. Check capitalization and trailing-slash behavior instead of assuming your new host handles them identically.
+
+For a domain change, treat host redirects and content redirects as separate layers.
+
+## Validate the destination pages
+
+A destination should return the expected status, contain its actual content, and identify the intended canonical URL. Check for accidental noindex directives left over from previews.
+
+Use representative pages: a long article, a tag archive, a paginated listing, and a missing URL. A custom 404 page should not turn every unknown path into a successful response.
+
+Descriptions and social images matter for presentation, but they do not repair broken routing.
+
+## Check the entire sitemap chain
+
+Open the sitemap URL that robots.txt advertises. If it is a sitemap index, open its child files too. Every listed URL should resolve to a public canonical page.
+
+Do not include drafts, internal utility pages, or duplicate pagination aliases. When content is generated from collections, verify the generated output rather than maintaining a second handwritten list.
+
+The [Google site-move guide](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes) explains URL mapping, redirects, sitemap submission, and monitoring after a move.
+
+## Separate discovery from indexing
+
+A sitemap helps a crawler discover URLs. It does not guarantee that Google will index every page or do so immediately. After deployment, use Search Console to inspect individual URLs and review exclusion reasons.
+
+If only a few pages appear in search, investigate their actual status: discovered, crawled, canonicalized elsewhere, blocked, or not found. Repeatedly resubmitting the same sitemap does not fix an incorrect canonical.
+
+## Keep evidence from the launch
+
+Save the old-to-new map, build checks, and deployment timestamp. After the move, sample important routes and inspect unexpected traffic changes without assuming the new framework caused all of them.
+
+For this portfolio, automated checks compare generated canonical pages against the sitemap. That catches a class of preventable errors; it is not proof of rankings.
+
+The best migration outcome is boring continuity: the right article still opens, metadata stays coherent, and readers do not need to know that the underlying framework changed.

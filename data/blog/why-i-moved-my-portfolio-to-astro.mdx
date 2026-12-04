@@ -1,0 +1,46 @@
+---
+title: "Why I Moved My Portfolio to Astro—and Why Webflow Is Not Dead"
+date: '2026-12-04'
+lastmod: '2026-12-04'
+tags: ["astro","webflow","migration","portfolio"]
+draft: false
+summary: "Why Astro fits this code-owned portfolio, what the migration actually changed, and where Webflow still makes sense."
+images: ['/static/images/journal/why-i-moved-my-portfolio-to-astro.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/why-i-moved-my-portfolio-to-astro.webp" alt="THE ASTRO CHAPTER — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+A framework change should solve a problem you can name. For this portfolio, the problem was not that visual development had stopped being useful. It was that the site needed to bring a custom visual identity, technical writing, reusable snippets, and small integrations into one code-owned project.
+
+This site moved from a Next.js blog to Astro. Webflow remains part of my development work; it was not the framework that previously powered this blog. That distinction matters when explaining the decision.
+
+## What this site needs
+
+Most visits start with a reader opening a project, article, or snippet. Those pages need readable HTML, stable typography, clear navigation, and a useful next step. They do not need every section to become a client-side application.
+
+The current implementation uses Astro layouts and MDX collections. Shared navigation, the footer, and booking section are composed once. Articles retain headings, tags, code blocks, and related navigation. Small server endpoints remain available for integrations.
+
+That is a practical fit, not a claim that every portfolio should use the same stack.
+
+## Why Astro was the better fit here
+
+Astro's islands model separates interactive components from the surrounding document. That makes it possible to choose where client-side code is needed instead of treating the entire page as one interactive surface. [Astro's architecture guide](https://docs.astro.build/en/concepts/islands/) explains the model.
+
+On this site, that principle translates into a simple rule: writing should remain useful before animations or third-party widgets load. A booking calendar can arrive near the footer. Reading an article should not depend on that calendar succeeding.
+
+There are tradeoffs. A Git-based publishing workflow suits a developer, but it is not automatically the right editor for a marketing team. Dependencies, builds, and deployment configuration still need maintenance.
+
+## Does this mean Webflow is dying?
+
+No. A personal migration is not market evidence. Webflow continued adding GSAP interaction capabilities, including variable animation in March 2026 and mouse-move animation in July 2026. Those are concrete product updates, not signs that development stopped. See the [variable animation announcement](https://webflow.com/updates/animate-variables-gsap) and [mouse-move update](https://webflow.com/updates/mouse-move-animations-using-interactions-with-gsap).
+
+For a visually managed marketing site, Webflow can still be a sensible choice. For this developer-owned journal, Astro gives me a workflow I want to maintain.
+
+## What I would measure next
+
+I have not published a controlled before-and-after performance study, so I will not attach a percentage improvement to the migration. A fair comparison would use matching content, images, devices, and test conditions.
+
+My next checks would be initial JavaScript, layout stability, time to useful content, and the reliability of navigation and integrations. A lighter framework does not compensate for an oversized hero image or a continuously rendering scene.
+
+The lesson is to choose the workflow first, then verify the result. If you are planning a similar move, start with the [migration SEO checklist](/blog/framework-migration-seo-checklist), not with deleting the old project.

@@ -1,0 +1,46 @@
+---
+title: "MDX or a CMS? Choose the Publishing Workflow You Can Maintain"
+date: '2026-02-11'
+lastmod: '2026-12-04'
+tags: ["mdx","cms","astro","content"]
+draft: false
+summary: "Compare repository-based writing with a visual CMS using ownership, previews, media handling, and editorial needs rather than fashion."
+images: ['/static/images/journal/mdx-or-cms-for-developer-portfolio.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/mdx-or-cms-for-developer-portfolio.webp" alt="CONTENT, UNDER CONTROL — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+A small journal does not automatically need a database, and a developer does not automatically need to write every article in Git. The right publishing workflow depends on who edits the content and what happens between a draft and a published page.
+
+For this portfolio, MDX is a useful starting point because the writing and the site live in the same repository. That makes content changes reviewable alongside code changes. It also means publishing remains a development workflow.
+
+## Start with the editor, not the storage
+
+Imagine a routine correction: changing a heading, replacing an image, and updating a link. Who will make it? Can that person preview the result without asking a developer? Can they recover from a mistake?
+
+If the answer is one developer who is comfortable with commits, MDX can be straightforward. If several nontechnical people need independent access, approval stages, or scheduled publishing, a CMS may remove friction that matters more than having fewer dependencies.
+
+Do not choose based only on the number of articles. Ten articles with a complex review process can need more editorial tooling than hundreds of developer-maintained notes.
+
+## Give repository content a schema
+
+A folder of Markdown files still needs structure. Require a title, date, summary, publication state, and tags. Validate dates before a build succeeds. Keep image paths consistent and exclude drafts from public routes.
+
+Astro content collections provide schema-based organization and loaders for content. That is useful for catching missing metadata before deployment. [See the collection guide](https://docs.astro.build/en/guides/content-collections/).
+
+A schema is not editorial judgment, though. It cannot tell whether a headline is misleading or an example is correct.
+
+## Account for the less visible work
+
+With MDX, someone must manage media sizes, filenames, previews, and deployment failures. With a hosted CMS, someone must manage permissions, content models, API credentials, and any usage limits.
+
+Build a small trial using the same article in both workflows. Include a code block, an image, a correction, and an unpublished draft. The difficult step often becomes obvious when you attempt a realistic task.
+
+## Keep migration options open
+
+Use stable slugs and avoid mixing page layout into every article. Store meaningful metadata rather than editor-specific presentation instructions. If you later move to a CMS, those boundaries make the content easier to transfer.
+
+MDX can embed executable components, so accept it only from trusted authors in your build pipeline. It is not an appropriate way to execute arbitrary visitor submissions.
+
+My recommendation for a developer-owned portfolio is modest: begin with the simplest workflow you can reliably review and publish. Revisit the choice when the editing team changes, not merely when a new CMS becomes popular.

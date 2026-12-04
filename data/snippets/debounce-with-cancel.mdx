@@ -1,0 +1,66 @@
+---
+title: "Debounce a Callback with a Cancel Method"
+heading: "Debounce a Callback with a Cancel Method"
+date: '2026-04-08'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Delay repeated callbacks until activity pauses and cancel pending work when a component is removed."
+tags: ["javascript","performance","events"]
+authors: ['default']
+---
+
+## When to use it
+
+A trailing debounce is useful for expensive calculations after typing or resize events. It runs once after calls have stopped for the specified delay.
+
+## Copy the code
+
+```js
+function debounce(callback, delay = 250) {
+  if (!Number.isFinite(delay) || delay < 0 || delay > 2147483647) {
+    throw new RangeError('Delay must be within the supported timer range');
+  }
+  let timer;
+  function debounced(...args) {
+    clearTimeout(timer);
+    const context = this;
+    timer = setTimeout(() => {
+      timer = undefined;
+      callback.apply(context, args);
+    }, delay);
+  }
+  debounced.cancel = () => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  return debounced;
+}
+```
+
+## Example with cleanup
+
+```js
+const input = document.querySelector('#search');
+if (input) {
+  const update = debounce(value => {
+    console.log('Filter using:', value);
+  }, 250);
+  const onInput = event => update(event.target.value);
+  input.addEventListener('input', onInput);
+
+  // Call this from your component's teardown.
+  const cleanup = () => {
+    input.removeEventListener('input', onInput);
+    update.cancel();
+  };
+}
+```
+
+## Important behavior
+
+Read the input value immediately instead of passing an event object to delayed code. The latest arguments and calling context win.
+
+This wrapper does not return the eventual callback result, catch callback errors, or cancel a request that has already started. Handle asynchronous errors inside the callback and use AbortController separately for in-flight requests.
+
+Related: [Fetch JSON with a timeout](/snippets/fetch-json-with-timeout).

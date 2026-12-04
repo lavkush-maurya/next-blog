@@ -1,0 +1,68 @@
+---
+title: "Lenis Smooth Scrolling for Webflow with Cleanup"
+heading: "Lenis Smooth Scrolling for Webflow with Cleanup"
+date: '2026-07-06'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Add Lenis with one animation loop, native reduced-motion scrolling, and an explicit teardown function."
+tags: ["webflow","lenis","scroll","accessibility"]
+authors: ['default']
+---
+
+## Add the stylesheet
+
+Place this in page head custom code. Do not also enable CSS scroll-behavior: smooth or another smooth-scroll library.
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/lenis@1.3.30/dist/lenis.css">
+```
+
+## Add the script
+
+Place this before the closing body tag. It uses Lenis's own animation loop. **Do not combine it with the GSAP ticker integration snippet**; choose one owner for scrolling.
+
+```html
+<script src="https://unpkg.com/lenis@1.3.30/dist/lenis.min.js"></script>
+<script>
+window.Webflow = window.Webflow || [];
+window.Webflow.push(() => {
+  if (!window.Lenis) return;
+  window.cleanupPortfolioScroll?.();
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let lenis;
+  function sync() {
+    lenis?.destroy();
+    lenis = undefined;
+    if (!preference.matches) {
+      lenis = new Lenis({ autoRaf: true });
+    }
+  }
+  preference.addEventListener('change', sync);
+  sync();
+  window.cleanupPortfolioScroll = () => {
+    preference.removeEventListener('change', sync);
+    lenis?.destroy();
+    lenis = undefined;
+  };
+});
+</script>
+```
+
+## Nested scroll areas
+
+Add data-lenis-prevent to a scrollable modal or menu so wheel scrolling there is not captured by Lenis. Give the nested area its own overflow behavior.
+
+```html
+<div data-lenis-prevent style="max-height: 70vh; overflow: auto;">
+  <!-- Your menu or modal content -->
+</div>
+```
+
+## Integration notes
+
+Test keyboard navigation, touch scrolling, and your menu's scroll lock on the published page. This snippet leaves anchor-link behavior to the browser or Webflow and does not enable smooth touch inertia.
+
+Call cleanupPortfolioScroll before removing page content in a client-side navigation system. A normal full-page navigation discards the previous page automatically.
+
+The pinned CSS and JS versions must match. Setup and lifecycle reference: [Lenis documentation](https://github.com/darkroomengineering/lenis).

@@ -1,0 +1,53 @@
+---
+title: "Build URL Query Parameters Without Manual Encoding"
+heading: "Build URL Query Parameters Without Manual Encoding"
+date: '2025-02-14'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Build encoded query strings with repeated array parameters while preserving meaningful false and zero values."
+tags: ["javascript","urls","utilities"]
+authors: ['default']
+---
+
+## When to use it
+
+A filter URL should encode spaces and special characters without losing valid values such as page zero or a false toggle.
+
+## Copy the code
+
+```js
+function buildQuery(values) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    const entries = Array.isArray(value) ? value : [value];
+    for (const entry of entries) {
+      if (entry === null || entry === undefined) continue;
+      params.append(key, String(entry));
+    }
+  }
+  return params.toString();
+}
+```
+
+## Example
+
+```js
+const query = buildQuery({
+  search: 'Astro & MDX',
+  tag: ['javascript', 'css'],
+  page: 0,
+  archived: false,
+  missing: undefined,
+});
+const url = '/snippets' + (query ? '?' + query : '');
+// /snippets?search=Astro+%26+MDX&tag=javascript&tag=css&page=0&archived=false
+```
+
+## Match the receiving API
+
+This convention represents arrays as repeated keys. Read them with URLSearchParams.getAll('tag'). Some APIs expect comma-separated values or bracketed keys instead; adapt the convention to that API.
+
+Use scalar values or arrays of scalars, not nested objects. Empty strings are intentionally retained. Do not encode values before passing them in: URLSearchParams handles encoding, and pre-encoding would encode percent signs again.
+
+Related: [Safely parse JSON](/snippets/parse-json-with-result).

@@ -1,0 +1,52 @@
+---
+title: "Parse JSON with an Explicit Success or Error Result"
+heading: "Parse JSON with an Explicit Success or Error Result"
+date: '2025-06-03'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Handle malformed JSON without confusing a valid null value with a parsing failure."
+tags: ["javascript","json","error-handling"]
+authors: ['default']
+---
+
+## When to use it
+
+Read user-pasted JSON or a stored setting without letting malformed text crash the surrounding flow. Returning a result object keeps valid null distinct from failure.
+
+## Copy the code
+
+```js
+function parseJson(text) {
+  if (typeof text !== 'string') {
+    return { ok: false, error: new TypeError('Expected a JSON string') };
+  }
+  try {
+    return { ok: true, value: JSON.parse(text) };
+  } catch (error) {
+    return { ok: false, error };
+  }
+}
+```
+
+## Example
+
+```js
+const result = parseJson('{"theme":"dark"}');
+if (result.ok) {
+  console.log(result.value); // { theme: 'dark' }
+} else {
+  console.error('Invalid JSON:', result.error.message);
+}
+
+parseJson('null'); // { ok: true, value: null }
+parseJson('{broken'); // { ok: false, error: SyntaxError(...) }
+```
+
+## Parsing is not validation
+
+A successfully parsed value can still have the wrong shape. Check the fields your application requires or pass the result through a schema validator before using it.
+
+This utility does not make arbitrary data trustworthy. Avoid blindly merging parsed objects into configuration, and do not use eval to parse JSON. An empty string is invalid JSON, whereas an empty object is valid.
+
+Related: [Build query parameters](/snippets/build-url-search-params).

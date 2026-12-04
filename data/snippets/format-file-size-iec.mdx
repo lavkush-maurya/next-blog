@@ -1,0 +1,55 @@
+---
+title: "Format File Sizes with KiB and MiB Units"
+heading: "Format File Sizes with KiB and MiB Units"
+date: '2025-10-17'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Display byte counts with binary units, explicit validation, and predictable rounding for upload interfaces."
+tags: ["javascript","formatting","utilities"]
+authors: ['default']
+---
+
+## When to use it
+
+Show a file size beside an upload field or download link. Binary units use powers of 1024: 1 KiB is 1024 bytes, while decimal 1 kB is 1000 bytes.
+
+## Copy the code
+
+```js
+function formatBytes(bytes, decimals = 1) {
+  if (!Number.isSafeInteger(bytes) || bytes < 0) {
+    throw new RangeError('Bytes must be a non-negative safe integer');
+  }
+  if (!Number.isInteger(decimals) || decimals < 0 || decimals > 3) {
+    throw new RangeError('Decimals must be an integer from 0 to 3');
+  }
+  const units = ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'];
+  let value = bytes;
+  let index = 0;
+  while (value >= 1024 && index < units.length - 1) {
+    value /= 1024;
+    index++;
+  }
+  const rounded = Number(value.toFixed(index === 0 ? 0 : decimals));
+  return rounded + ' ' + units[index];
+}
+```
+
+## Example
+
+```js
+formatBytes(0); // '0 B'
+formatBytes(512); // '512 B'
+formatBytes(1536); // '1.5 KiB'
+formatBytes(5242880); // '5 MiB'
+formatBytes(1536, 0); // '2 KiB'
+```
+
+## Rounding and limits
+
+Units are chosen before rounding, so a value just below a boundary can display as 1024 KiB instead of 1 MiB. This is a presentation helper, not an exact accounting format.
+
+For input from a file field, use the File object's size property. Keep the original byte count for upload-limit comparisons rather than comparing the formatted label.
+
+Related: [Split an array into batches](/snippets/chunk-array-without-mutation).

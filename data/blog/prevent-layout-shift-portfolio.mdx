@@ -1,0 +1,61 @@
+---
+title: "Stop the Jump: A Practical Layout-Stability Audit for Portfolios"
+date: '2025-12-08'
+lastmod: '2026-12-04'
+tags: ["performance","css","fonts","core-web-vitals"]
+draft: false
+summary: "Diagnose jumping headings, shifting images, and unstable widgets with a repeatable cold-load audit."
+images: ['/static/images/journal/prevent-layout-shift-portfolio.webp']
+authors: ['default']
+---
+
+<img src="/static/images/journal/prevent-layout-shift-portfolio.webp" alt="LESS JUMP. MORE CLARITY. — editorial illustration" width="1200" height="675" loading="eager" decoding="async" />
+
+A portfolio can feel unfinished even when every animation is smooth. If the heading changes width after a font arrives, or a project image pushes the next section downward, visitors see the layout being assembled rather than a stable design.
+
+Start by recording a cold load. Disable the cache in developer tools, use a slower network profile, and reload without moving the pointer. Compare that with a warm reload. The difference often reveals whether a late resource is causing the movement.
+
+## Identify what actually shifted
+
+Do not assume the element that visibly moved is the cause. A paragraph may move because an image above it had no reserved space. A navigation item may shift because the brand text switched fonts.
+
+Write down the first changing boundary: the bottom of the header, the edge of the hero text, or the top of a card. Fix one source at a time and repeat the same load conditions.
+
+## Reserve image geometry
+
+Give images intrinsic dimensions and let CSS scale them. The browser can then reserve the correct ratio before the file arrives.
+
+```html
+<img
+  src="/images/project.webp"
+  width="1200"
+  height="675"
+  alt="Project dashboard showing its reporting interface"
+  loading="lazy"
+/>
+<style>
+  img { display: block; max-width: 100%; height: auto; }
+</style>
+```
+
+Use lazy loading for below-the-fold images, not automatically for the main image visitors need immediately. A card crop should also have a deliberate aspect ratio.
+
+## Treat fonts as layout dependencies
+
+Choose a fallback with similar proportions to your final font. Limit the number of weights used above the fold. A preload is only useful when it matches a font the page actually needs; adding one for every font can compete with more important downloads.
+
+Test short and long headings. A font change that looks harmless on desktop may add an extra line on a narrow screen.
+
+The [web.dev layout-shift guide](https://web.dev/articles/optimize-cls) covers image sizing and font-related shifts in more detail.
+
+## Keep dynamic content out of structural decisions
+
+Do not let a loading view count change the width of a heading row. Avoid inserting a banner above content after the reader has started. For an embed, use an intentional loading state and the provider's resize behavior rather than repeatedly guessing a fixed height.
+
+A visually moving transform is not the same thing as layout shift, but it can still be distracting. Evaluate both the metric and the human experience.
+
+## Repeat the audit after content changes
+
+A stable demo is not proof that every article is stable. Test a long title, a code-heavy snippet, and a page with several images. Include menu opening and back navigation.
+
+The goal is not to eliminate personality. It is to keep the page's structure dependable while that personality appears.

@@ -1,0 +1,47 @@
+---
+title: "Split an Array into Chunks Without Mutation"
+heading: "Split an Array into Chunks Without Mutation"
+date: '2024-03-18'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Split arrays into predictable batches with input validation, without changing the original array."
+tags: ["javascript","arrays","utilities"]
+authors: ['default']
+---
+
+## When to use it
+
+Batch a list of IDs, split cards into rows, or prepare groups for a bulk operation. This utility returns new arrays and keeps the input order.
+
+## Copy the code
+
+```js
+function chunkArray(items, size) {
+  if (!Array.isArray(items)) throw new TypeError('Expected an array');
+  if (!Number.isSafeInteger(size) || size < 1) {
+    throw new RangeError('Size must be a positive safe integer');
+  }
+  const chunks = [];
+  for (let index = 0; index < items.length; index += size) {
+    chunks.push(items.slice(index, index + size));
+  }
+  return chunks;
+}
+```
+
+## Example
+
+```js
+chunkArray(['a', 'b', 'c', 'd', 'e'], 2);
+// [['a', 'b'], ['c', 'd'], ['e']]
+chunkArray([], 3); // []
+```
+
+## What to watch for
+
+Zero, negative, fractional, and infinite sizes throw instead of creating an endless loop. The final chunk can be smaller than the requested size.
+
+The copy is shallow: objects inside the chunks are still the original objects. Chunking also does not limit concurrent network requests by itself; process each batch sequentially if you need that behavior.
+
+Related: [Remove duplicate records](/snippets/deduplicate-objects-by-key).

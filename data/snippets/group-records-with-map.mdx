@@ -1,0 +1,55 @@
+---
+title: "Group Records with a Map Instead of a Plain Object"
+heading: "Group Records with a Map Instead of a Plain Object"
+date: '2024-11-22'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Group records by a computed key while supporting numeric keys and avoiding inherited object-property collisions."
+tags: ["javascript","map","arrays"]
+authors: ['default']
+---
+
+## When to use it
+
+Group projects by status, transactions by category, or tasks by owner. A Map supports keys such as numbers without converting them to strings.
+
+## Copy the code
+
+```js
+function groupBy(items, getKey) {
+  const groups = new Map();
+  for (const item of items) {
+    const key = getKey(item);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return groups;
+}
+```
+
+## Example
+
+```js
+const projects = [
+  { name: 'Portfolio', status: 'live' },
+  { name: 'Dashboard', status: 'building' },
+  { name: 'Journal', status: 'live' },
+];
+const groups = groupBy(projects, project => project.status);
+groups.get('live').map(project => project.name);
+// ['Portfolio', 'Journal']
+
+for (const [status, projectsInGroup] of groups) {
+  console.log(status, projectsInGroup.length);
+}
+```
+
+## Why a Map?
+
+Keys such as "__proto__" are ordinary Map keys, not inherited properties. Groups follow first-seen key order, and records keep their order within each group.
+
+Maps are not directly serialized as entries by JSON.stringify. Convert to an array with Array.from(groups.entries()) when you need a JSON-friendly representation. Objects used as keys are compared by reference.
+
+Related: [Split records into batches](/snippets/chunk-array-without-mutation).

@@ -1,0 +1,49 @@
+---
+title: "Remove Duplicate Objects by Key in JavaScript"
+heading: "Remove Duplicate Objects by Key in JavaScript"
+date: '2024-07-09'
+lastmod: '2026-12-04'
+type: 'JavaScript'
+draft: false
+summary: "Deduplicate API records by an ID or computed key while preserving the first occurrence and original order."
+tags: ["javascript","arrays","map"]
+authors: ['default']
+---
+
+## When to use it
+
+Combining paginated results can introduce repeated records. Use a key selector so the utility works with IDs, email addresses, or another stable identifier.
+
+## Copy the code
+
+```js
+function uniqueBy(items, getKey) {
+  const seen = new Set();
+  return items.filter(item => {
+    const key = getKey(item);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+```
+
+## Example
+
+```js
+const records = [
+  { id: 1, name: 'First version' },
+  { id: 2, name: 'Another record' },
+  { id: 1, name: 'Repeated record' },
+];
+uniqueBy(records, record => record.id);
+// [{ id: 1, name: 'First version' }, { id: 2, name: 'Another record' }]
+```
+
+## Decide your duplicate policy
+
+This deliberately keeps the **first** record, not the newest or most complete one. Validate missing IDs first: multiple missing keys all become the same undefined key.
+
+Primitive keys compare by value, but object keys compare by reference. Avoid returning a freshly created object from the selector. The result is a new array containing the original object references.
+
+Related: [Group records with a Map](/snippets/group-records-with-map).
