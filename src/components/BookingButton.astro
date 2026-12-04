@@ -1,0 +1,129 @@
+---
+interface Props { inline?: boolean }
+const { inline = false } = Astro.props;
+---
+{inline ? <div class="inline-booking" data-inline-booking>
+  <p data-booking-status role="status">Choose a time for a 30-minute conversation.</p>
+  <div data-booking-mount></div>
+  <a data-booking-fallback hidden href="https://cal.com/lavkushmaurya/30min">Choose a time on Cal.com ↗</a>
+  <noscript><a href="https://cal.com/lavkushmaurya/30min">Book a 30-minute call on Cal.com ↗</a></noscript>
+</div> : <div class="booking-action">
+  <a class="booking-button" href="https://cal.com/lavkushmaurya/30min" data-booking-button aria-haspopup="dialog">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18m-13 4h4"/></svg>
+    <span>Book a 30-minute call</span><span aria-hidden="true">↗</span>
+  </a>
+</div>}
+
+<script>
+  type Queue = ((...args: unknown[]) => void) & { q: unknown[][] };
+  type CalApi = Queue & { ns: Record<string, Queue>; loaded?: boolean; config?: { forwardQueryParams?: boolean } };
+  const host = window as Window & { Cal?: CalApi };
+  let ready: Promise<Queue> | undefined;
+  function loadBooking() {
+    if (ready) return ready;
+    ready = new Promise<Queue>((resolve, reject) => {
+      if (!host.Cal) {
+        const cal = ((...args: unknown[]) => {
+          if (args[0] === 'init' && typeof args[1] === 'string') {
+            const namespace = args[1];
+            const api = ((...calls: unknown[]) => { api.q.push(calls); }) as Queue;
+            api.q = [];
+            cal.ns[namespace] = cal.ns[namespace] || api;
+            cal.ns[namespace].q.push(args);
+            cal.q.push(['initNamespace', namespace]);
+            return;
+          }
+          cal.q.push(args);
+        }) as CalApi;
+        cal.q = []; cal.ns = {}; host.Cal = cal;
+      }
+      host.Cal.config = { ...host.Cal.config, forwardQueryParams: false };
+      host.Cal('init', '30min', { origin: 'https://app.cal.com' });
+      const script = document.createElement('script');
+      script.src = 'https://app.cal.com/embed/embed.js';
+      script.async = true;
+      const timeout = setTimeout(() => reject(new Error('Booking timed out')), 12000);
+      script.onerror = () => { clearTimeout(timeout); reject(new Error('Booking unavailable')); };
+      script.onload = () => {
+        clearTimeout(timeout);
+        const api = host.Cal!.ns['30min'];
+        api('ui', {
+          theme: 'dark', hideEventTypeDetails: !!document.querySelector('[data-inline-booking]'), layout: 'month_view',
+          cssVarsPerTheme: { dark: { 'cal-brand': '#e4bc71', 'cal-brand-emphasis': '#f2cf8a', 'cal-brand-text': '#0d1011' } },
+        });
+        resolve(api);
+      };
+      host.Cal.loaded = true;
+      document.head.append(script);
+    });
+    return ready;
+  }
+  function setupBooking() {
+    document.querySelectorAll<HTMLElement>('[data-inline-booking]').forEach(root => {
+      if (root.dataset.ready) return;
+      root.dataset.ready = 'true';
+      const mount = root.querySelector<HTMLElement>('[data-booking-mount]')!;
+      const status = root.querySelector<HTMLElement>('[data-booking-status]')!;
+      const fallback = root.querySelector<HTMLElement>('[data-booking-fallback]')!;
+      const fail = () => { status.textContent = 'Calendar unavailable. Use the booking link below.'; fallback.hidden = false; };
+      const start = async () => {
+        status.textContent = 'Loading available times…';
+        const timeout = setTimeout(fail, 20000);
+        try {
+          const api = await loadBooking();
+          api('on', { action: 'linkReady', callback: () => {
+            clearTimeout(timeout);
+            root.dataset.state = 'ready';
+            status.textContent = 'Choose a time for a 30-minute conversation.';
+            fallback.hidden = true;
+            mount.querySelector('iframe')?.setAttribute('title', 'Book a call with Lavkush Maurya');
+          }});
+          api('on', { action: 'linkFailed', callback: () => { clearTimeout(timeout); fail(); } });
+          api('inline', { elementOrSelector: mount, calLink: 'lavkushmaurya/30min', config: { layout: 'month_view', theme: 'dark', useSlotsViewOnSmallScreen: 'true' } });
+        } catch { clearTimeout(timeout); fail(); }
+      };
+      if (!('IntersectionObserver' in window)) { void start(); return; }
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); void start(); }
+      }, { rootMargin: '300px' });
+      observer.observe(root);
+    });
+    document.querySelectorAll<HTMLAnchorElement>('[data-booking-button]').forEach(button => {
+      if (button.dataset.ready) return;
+      button.dataset.ready = 'true';
+      button.addEventListener('click', async event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (button.getAttribute('aria-busy') === 'true') return;
+        button.setAttribute('aria-busy', 'true');
+        try {
+          const api = await loadBooking();
+          api('modal', { calLink: 'lavkushmaurya/30min', config: { layout: 'month_view', theme: 'dark', useSlotsViewOnSmallScreen: 'true' } });
+        } catch {
+          // The real link still works with JavaScript disabled or Cal blocked.
+          window.location.assign(button.href);
+        } finally {
+          button.removeAttribute('aria-busy');
+        }
+      });
+    });
+  }
+  setupBooking();
+  document.addEventListener('astro:page-load', setupBooking);
+</script>
+
+<style>
+  .inline-booking{min-width:0}
+  .inline-booking [data-booking-status]{color:var(--muted);font-size:14px;margin-bottom:24px}
+  .inline-booking [data-booking-mount]{min-width:0;max-width:100%}
+  .inline-booking :global(iframe){display:block;width:100%;max-width:100%;border:0}
+  .inline-booking [hidden]{display:none!important}
+  .booking-action{margin-top:28px}
+  .booking-button{display:inline-flex;align-items:center;gap:14px;min-height:48px;padding:14px 20px;background:var(--signal);color:var(--ink);font:600 14px/1.4 var(--body);text-decoration:none;text-shadow:none;transition:background .2s}
+  .booking-button:hover{background:#f2cf8a;color:var(--ink);text-shadow:none}
+  .booking-button:focus-visible{outline:2px solid var(--signal);outline-offset:5px}
+  .booking-button[aria-busy=true]{opacity:.65;cursor:progress}
+  .booking-button svg{flex-shrink:0}
+  @media(prefers-reduced-motion:reduce){.booking-button{transition:none}}
+  @media print{.booking-action{display:none}}
+</style>

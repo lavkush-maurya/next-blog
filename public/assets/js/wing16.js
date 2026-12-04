@@ -6,7 +6,8 @@ const sequence = stage.closest('.wing-sequence');
 const hero = stage.closest('.hero');
 const fullStage = matchMedia('(min-width: 801px) and (min-height: 610px)');
 const stops = ['work','about','services','experience','faq','workbench','contact']
-  .map(id => ({id, heading: document.querySelector('#'+id+' h2')}));
+  .map(id => ({id, heading: document.querySelector('#'+id+' h2')}))
+  .filter(stop => stop.heading);
 const carrier = document.createElement('div');
 carrier.className = 'wing-flight';
 carrier.setAttribute('aria-hidden','true');
@@ -233,6 +234,7 @@ function containFlight() {
 function placeWing(y,launch) {
   const fly = !reduceMotion.matches && y>launch+.25 && artwork;
   if (!fly) {
+    carrier.style.removeProperty('visibility');
     carrier.removeAttribute('data-lit');
     carrier.style.removeProperty('--wing-brightness');
     if (airborne) {
@@ -268,6 +270,8 @@ function placeWing(y,launch) {
   flightPosition.x=landed?to.x:cx;
   flightPosition.y=landed?to.docY-y:cy;
   flightPosition.size=size;
+  // Keep the final landing attached to the footer, not the viewport edge.
+  carrier.style.visibility=landed && to.id==='contact' && to.docY-y+size*.5<0 ? 'hidden' : '';
   carrier.dataset.stop=landed?to.id:'flight';
   carrier.toggleAttribute('data-lit',to.id==='contact' && t>.83);
   if(to.id==='contact')carrier.style.setProperty('--wing-brightness',String(1-.965*ramp(.83,1,t)));
@@ -337,7 +341,8 @@ window.addEventListener('pageshow',invalidateRoute);
 reduceMotion.addEventListener('change',invalidateRoute);
 const routeObserver=new ResizeObserver(invalidateRoute);
 routeObserver.observe(sequence);
-for(const {heading} of stops)routeObserver.observe(heading.closest('.section'));
+// Only in-flow landing sections affect the route; booking opens in a modal.
+for(const {id} of stops)routeObserver.observe(document.getElementById(id));
 document.fonts.ready.then(invalidateRoute);
 measureScroll();
 

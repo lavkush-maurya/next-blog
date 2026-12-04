@@ -6,7 +6,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Seo from '../components/Seo.astro';
 import '../styles/site.css';
-interface Props { title: string; description?: string; image?: string; noindex?: boolean; article?: { published: string; modified?: string; section: string; tags: string[] }; }
+interface Props { title: string; description?: string; image?: string; noindex?: boolean; showFooter?: boolean; article?: { published: string; modified?: string; section: string; tags: string[] }; }
 const pageDescriptions: Record<string, string> = {
   '/about': 'Meet Lavkush Maurya, a freelance full stack developer in Bengaluru building websites, interactive interfaces, integrations, and AI tools.',
   '/resume': 'Explore Lavkush Maurya’s development experience, technical skills, and selected work. View the resume or print a PDF copy.',
@@ -34,7 +34,7 @@ const { title, description = pageDescriptions[Astro.url.pathname.replace(/\/$/, 
     {spotifyEnabled && <SpotifyNowPlaying />}
     <SiteHeader />
     <main id="main" class="page-content"><slot /></main>
-    <SiteFooter />
+    {Astro.props.showFooter !== false && <SiteFooter />}
     <PageScrollbar />
   </body>
 </html>
